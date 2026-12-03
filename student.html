@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>English Learning Prototype</title>
+<style>
+:root{
+  --brand:#0e8a78; --brand-d:#0a6e60; --brand-l:#e3f4f1; --navy:#16264a;
+  --bg:#eef2f6; --surface:#ffffff; --surface-2:#f5f8fa; --line:#dde4ea;
+  --text:#16264a; --muted:#5d6b80; --warn:#f5c451; --warn-l:#fff6dc;
+  --blue-l:#e6f0fd; --purple-l:#f0ebfb; --green-l:#e5f5ec; --red:#d6455d;
+  --shadow:0 10px 40px rgba(22,38,74,.15);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --brand:#2bb39f; --brand-d:#5fd0bf; --brand-l:#123a36; --navy:#e7edf5;
+    --bg:#0c1220; --surface:#141c2e; --surface-2:#1b2539; --line:#2a3550;
+    --text:#e7edf5; --muted:#9aa7bd; --warn:#e0b040; --warn-l:#3a321a;
+    --blue-l:#17284a; --purple-l:#2a2245; --green-l:#163527; --shadow:0 10px 40px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --brand:#2bb39f; --brand-d:#5fd0bf; --brand-l:#123a36; --navy:#e7edf5;
+  --bg:#0c1220; --surface:#141c2e; --surface-2:#1b2539; --line:#2a3550;
+  --text:#e7edf5; --muted:#9aa7bd; --warn:#e0b040; --warn-l:#3a321a;
+  --blue-l:#17284a; --purple-l:#2a2245; --green-l:#163527; --shadow:0 10px 40px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--text)}
+.stage{display:flex;gap:32px;justify-content:center;align-items:flex-start;padding:28px 16px}
+.side{width:260px;flex-shrink:0;position:sticky;top:28px}
+.side h1{font-size:20px;line-height:1.2;margin-bottom:4px}
+.side p.sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+.side h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 0 6px}
+.side a{display:block;padding:5px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px;cursor:pointer}
+.side a:hover{background:var(--surface)}
+.side a.on{background:var(--brand);color:#fff}
+.phone{width:390px;height:800px;background:var(--surface);border-radius:44px;box-shadow:var(--shadow);border:10px solid #111827;overflow:hidden;position:relative;display:flex;flex-direction:column;flex-shrink:0}
+.status{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:13px;font-weight:600;flex-shrink:0}
+@media (max-width:760px){
+  .side{display:none}
+  .stage{padding:0}
+  .phone{width:100%;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}
+  .status{display:none}
+}
+.top{display:flex;align-items:center;gap:8px;padding:8px 16px 10px;border-bottom:1px solid var(--line);flex-shrink:0;min-height:48px}
+.top h2{font-size:16px;font-weight:650;flex:1}
+.iconbtn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.iconbtn:hover{background:var(--surface-2)}
+.scroll{flex:1;overflow-y:auto;padding:16px}
+.nav{display:flex;border-top:1px solid var(--line);padding:6px 4px 10px;flex-shrink:0;background:var(--surface)}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--muted);padding:6px 0;border-radius:10px}
+.nav button.on{color:var(--brand);font-weight:650}
+.nav button.on svg{stroke:var(--brand)}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.hero{text-align:center;padding:10px 6px 18px}
+.hero h1{font-size:24px;line-height:1.2;margin:10px 0 6px}
+.hero p{color:var(--muted)}
+.logo{width:64px;height:64px;border-radius:18px;background:var(--navy);color:var(--surface);display:grid;place-items:center;margin:0 auto}
+.logo svg{width:34px;height:34px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 16px;border-radius:12px;background:var(--brand);color:#fff;font-weight:650;margin-top:10px}
+.btn:hover{background:var(--brand-d)}
+.btn.ghost{background:var(--surface);color:var(--text);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--brand)}
+.btn.sm{width:auto;padding:9px 14px;font-size:14px;margin-top:0}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;margin-top:8px;width:100%;text-align:left;background:var(--surface)}
+button.row:hover{border-color:var(--brand)}
+.row .grow{flex:1;min-width:0}
+.row small{display:block;color:var(--muted);font-size:12.5px}
+.chev{color:var(--muted)}
+.card{border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid var(--line)}
+.card h3{font-size:16px;margin-bottom:2px}
+.card p{color:var(--muted);font-size:13.5px}
+.c-blue{background:var(--blue-l)} .c-yellow{background:var(--warn-l)} .c-purple{background:var(--purple-l)} .c-green{background:var(--green-l)} .c-brand{background:var(--brand-l)}
+.flexb{display:flex;gap:8px;margin-top:12px}
+.flexb .btn{margin-top:0}
+.ic{width:40px;height:40px;border-radius:12px;background:var(--brand-l);color:var(--brand);display:grid;place-items:center;flex-shrink:0}
+.sect{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:20px 0 4px;font-weight:650}
+.sect:first-child{margin-top:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.chip{padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);font-size:13px;background:var(--surface)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--brand-l);color:var(--brand-d);font-weight:600}
+.tag.warn{background:var(--warn-l);color:#8a6400}
+details{border-bottom:1px solid var(--line)}
+details summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 2px;cursor:pointer;font-weight:550}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:.2s}
+details[open] summary::after{transform:rotate(-135deg)}
+details div{padding:0 2px 12px 30px;color:var(--muted);font-size:14px}
+.radio{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer;width:100%;text-align:left}
+.radio.on{border-color:var(--brand);background:var(--brand-l)}
+.radio .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex-shrink:0}
+.radio.on .dot{border:5px solid var(--brand)}
+.radio.right{border-color:#1f9d55;background:var(--green-l)}
+.radio.wrong{border-color:var(--red)}
+.field{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);margin-top:6px}
+.field:focus{outline:none;border-color:var(--brand)}
+label.l{font-size:13px;font-weight:600;display:block;margin-top:14px}
+.otp{display:flex;gap:10px;justify-content:center;margin:10px 0}
+.otp input{width:48px;height:56px;text-align:center;font-size:22px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
+.otp input:focus{outline:none;border-color:var(--brand)}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;width:100%;text-align:left}
+.box{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);flex-shrink:0;display:grid;place-items:center;margin-top:1px}
+.check.on .box{background:var(--brand);border-color:var(--brand)}
+.check.on .box svg{stroke:#fff;width:14px;height:14px;stroke-width:3}
+.check small{display:block;color:var(--muted);font-size:12.5px}
+.bar{height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:6px;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:9px}
+.note{display:flex;gap:10px;padding:12px;border-radius:12px;background:var(--warn-l);font-size:13px;margin-top:12px}
+.note.info{background:var(--blue-l)}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stat div{background:var(--surface);border-radius:12px;padding:10px;text-align:center;border:1px solid var(--line)}
+.stat b{font-size:20px;display:block}
+.stat span{font-size:11.5px;color:var(--muted)}
+.rec{width:88px;height:88px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;margin:20px auto 8px;box-shadow:0 0 0 8px rgba(214,69,93,.15)}
+.rec svg{width:36px;height:36px}
+.rec.live{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 16px rgba(214,69,93,.08)}}
+.wave{display:flex;gap:3px;align-items:center;justify-content:center;height:40px;margin:8px 0}
+.wave i{width:4px;border-radius:3px;background:var(--brand)}
+.tabs{display:flex;background:var(--surface-2);border-radius:12px;padding:4px;margin-bottom:12px}
+.tabs button{flex:1;padding:8px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted)}
+.tabs button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:var(--navy);color:var(--surface);padding:12px 14px;border-radius:12px;font-size:14px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:20}
+.toast.show{opacity:1;transform:none}
+.modal{position:absolute;inset:0;background:rgba(10,18,32,.5);display:flex;align-items:flex-end;z-index:10}
+.sheet{background:var(--surface);width:100%;border-radius:22px 22px 0 0;padding:22px 18px 24px}
+.sheet h3{font-size:18px;margin-bottom:6px}
+.fb{border-left:3px solid var(--brand);padding:4px 0 4px 12px;margin:10px 0}
+.fb b{font-size:13px}
+.fb p{font-size:14px;color:var(--muted)}
+.qnum{font-size:12px;color:var(--muted);font-weight:600}
+.q{font-size:18px;font-weight:650;margin:6px 0 4px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.mt{margin-top:12px}
+.muted{color:var(--muted)}
+.center{text-align:center}
+/* RTL / Persian */
+.row,.radio,.check{text-align:start}
+details summary::after{margin-left:0;margin-inline-start:auto}
+details div{padding:0 2px 12px;padding-inline-start:30px}
+.fb{border-left:0;border-inline-start:3px solid var(--brand);padding:4px 0;padding-inline-start:12px}
+[dir="rtl"] svg.flip{transform:scaleX(-1)}
+[dir="rtl"] body{font-family:Vazirmatn,"SF Arabic","Segoe UI",Tahoma,sans-serif}
+[dir="rtl"] .sect,[dir="rtl"] .side h3{letter-spacing:0}
+.langbtn{display:inline-flex;gap:0;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin:4px 0 2px}
+.langbtn button{padding:6px 14px;font-size:13px;font-weight:600;color:var(--muted)}
+.langbtn button.on{background:var(--brand);color:#fff}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="side">
+    <h1>English Learning<br>App Prototype</h1>
+    <p class="sub">Clickable sample of the key flows. Click inside the phone, or jump to any screen below.</p>
+    <div class="langbtn"><button id="l-en" onclick="setLang('en')">English</button><button id="l-fa" onclick="setLang('fa')">فارسی</button></div>
+    <div id="map"></div>
+    <h3>Other views</h3>
+    <a onclick="location.href='teacher.html'+(LANG==='fa'?'#fa':'')">Teacher panel</a>
+    <h3>Display</h3>
+    <a onclick="toggleTheme()">Toggle light / dark</a>
+    <a onclick="resetDemo()">Reset demo</a>
+  </aside>
+  <div class="phone">
+    <div class="status"><span>10:00</span><span>●●● 5G ▮</span></div>
+    <div id="app" style="flex:1;display:flex;flex-direction:column;min-height:0;position:relative"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- icons ---------- */
+const P={
+ book:'<path d="M2 5c3-1.5 7-1.5 10 1 3-2.5 7-2.5 10-1v14c-3-1.5-7-1.5-10 1-3-2.5-7-2.5-10-1z"/><path d="M12 6v14"/>',
+ home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+ chart:'<path d="M5 20V14M12 20V8M19 20V4"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',
+ chev:'<path d="M9 5l7 7-7 7"/>',
+ play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+ msg:'<path d="M4 5h16v11H9l-5 4z"/>',
+ video:'<rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ pen:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/>',
+ brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',
+ plane:'<path d="M2 13l20-8-6 16-4-6z"/><path d="M12 15l4-6"/>',
+ award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',
+ head:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+ file:'<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ phone:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/>',
+ out:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
+ ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+ refresh:'<path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/>',
+ layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+ flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+ grad:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ tool:'<path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3z"/><path d="M14.5 6.5L17 4"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ kb:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h1M10 10h1M14 10h1M18 10h1M7 14h10"/>',
+ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'
+};
+const ic=(n,s='')=>`<svg class="i${['chev','back'].includes(n)?' flip':''}" viewBox="0 0 24 24" ${s}>${P[n]||''}</svg>`;
+
+/* ---------- i18n (English / Persian) ---------- */
+let LANG='en'; try{LANG=location.hash==='#fa'?'fa':(localStorage.getItem('el-lang')||'en')}catch(e){}
+const L=(en,fa)=>LANG==='fa'?fa:en;
+const FA={
+/* nav & common */
+'Explore':'کاوش','Find My Level':'تعیین سطح','Help':'راهنما','Sign In':'ورود','Home':'خانه','My Course':'دورهٔ من','Progress':'پیشرفت','Account':'حساب',
+'Continue':'ادامه','Done':'انجام شد','Cancel':'انصراف','Review':'مرور','Prepare':'آمادگی','Practice':'تمرین','Practise':'تمرین','Attend':'شرکت در کلاس',
+/* side */
+'English Learning':'آموزش زبان انگلیسی','App Prototype':'نمونهٔ اولیهٔ اپ','Clickable sample of the key flows. Click inside the phone, or jump to any screen below.':'نمونهٔ قابل کلیک از مسیرهای اصلی. داخل گوشی کلیک کنید یا از فهرست زیر به هر صفحه بروید.',
+'Guest':'مهمان','Enrolment':'ثبت‌نام','Enrolled':'زبان‌آموز','Learning loop':'چرخهٔ یادگیری','Live class':'کلاس آنلاین','Other views':'نماهای دیگر','Teacher panel':'پنل معلم','Display':'نمایش','Toggle light / dark':'حالت روشن / تیره','Reset demo':'شروع دوباره',
+'Welcome':'خوش‌آمد','Course Catalogue':'فهرست دوره‌ها','Course Details':'جزئیات دوره','Recommendation':'پیشنهاد','Sign In (SMS code)':'ورود (کد پیامکی)','Confirm Enrolment':'تأیید ثبت‌نام','Orientation':'آشنایی با دوره','Weekly Plan':'برنامهٔ هفتگی','Unit Overview':'نمای کلی درس','Exercise':'تمرین','Speaking Task':'تکلیف گفتاری','Teacher Feedback':'بازخورد معلم','Unit Summary':'خلاصهٔ درس','Class Details':'جزئیات کلاس','Troubleshooting':'رفع مشکل','Catch-up / Recording':'جبران / ضبط کلاس',
+/* welcome */
+'Welcome to':'به','Build your English step by step, with live classes and real teacher feedback.':'زبان انگلیسی را قدم‌به‌قدم بسازید؛ با کلاس آنلاین و بازخورد واقعی معلم. خوش آمدید!',
+'Watch a Sample Lesson':'تماشای درس نمونه','1–3 minutes':'۱ تا ۳ دقیقه','no sign-in needed':'بدون نیاز به ورود','Explore Courses':'مشاهدهٔ دوره‌ها','Short placement check':'آزمون کوتاه تعیین سطح','~10 min':'حدود ۱۰ دقیقه',
+'With your phone number':'با شمارهٔ موبایل','Get Help':'دریافت کمک','FAQ and support':'پرسش‌های رایج و پشتیبانی',
+/* catalogue / courses */
+'All':'همه','Beginner':'مبتدی','Intermediate':'متوسط','Advanced':'پیشرفته','No courses at this level yet.':'هنوز دوره‌ای در این سطح نیست.','Not sure where to start?':'نمی‌دانید از کجا شروع کنید؟',
+'Everyday English':'انگلیسی روزمره','English for Work':'انگلیسی برای کار','English for Travel':'انگلیسی برای سفر','IELTS Preparation':'آمادگی آیلتس',
+'Beginner (A1–A2)':'مبتدی (A1–A2)','Intermediate (B1)':'متوسط (B1)','Beginner (A2)':'مبتدی (A2)','Upper-intermediate (B2)':'فوق‌متوسط (B2)','Flexible schedule':'زمان‌بندی منعطف',
+'Who it is for':'مناسب چه کسانی است','Learning outcomes':'چه چیزهایی یاد می‌گیرید','Starting level':'سطح شروع','Weekly workload':'حجم کار هفتگی','Schedule':'زمان‌بندی','Feedback offered':'نوع بازخورد','Sample lesson':'درس نمونه','Watch sample':'تماشای نمونه','Go to My Course':'رفتن به دورهٔ من','Enrol':'ثبت‌نام','Not sure? Find My Level':'مطمئن نیستید؟ تعیین سطح',
+'Adults who want to speak confidently in daily situations: greetings, shopping, travel, small talk.':'بزرگسالانی که می‌خواهند در موقعیت‌های روزمره با اعتمادبه‌نفس صحبت کنند: احوال‌پرسی، خرید، سفر و گفت‌وگوی کوتاه.',
+'Introduce yourself, talk about routines, ask for things, make plans, and understand short conversations.':'معرفی خود، صحبت دربارهٔ کارهای روزانه، درخواست کردن، برنامه‌ریزی و فهم گفت‌وگوهای کوتاه.',
+'About 3–4 hours per week: 1 live class + short self-study tasks.':'حدود ۳ تا ۴ ساعت در هفته: یک کلاس آنلاین و چند تکلیف کوتاه خودآموز.',
+'Live class every Thursday, 19:00 (Tehran time), 60 minutes, on BigBlueButton.':'کلاس آنلاین هر پنجشنبه ساعت ۱۹:۰۰ (به وقت تهران)، ۶۰ دقیقه، در BigBlueButton.',
+'Your teacher gives written and audio feedback on every speaking and writing task.':'معلم برای همهٔ تکالیف گفتاری و نوشتاری بازخورد نوشتاری و صوتی می‌دهد.',
+'Professionals who use English in emails, meetings and calls.':'کارمندان و متخصصانی که در ایمیل، جلسه و تماس از انگلیسی استفاده می‌کنند.','Write clear emails, run short meetings, present ideas.':'نوشتن ایمیل روشن، اداره‌کردن جلسه‌های کوتاه و ارائهٔ ایده.',
+'4–5 hours per week.':'۴ تا ۵ ساعت در هفته.','Tuesdays 20:00 (Tehran time).':'سه‌شنبه‌ها ساعت ۲۰:۰۰ (به وقت تهران).','Feedback on emails and short presentations.':'بازخورد روی ایمیل‌ها و ارائه‌های کوتاه.',
+'Anyone planning a trip abroad.':'هر کسی که قصد سفر خارجی دارد.','Airport, hotel, directions, restaurants, emergencies.':'فرودگاه، هتل، آدرس‌پرسیدن، رستوران و موقعیت‌های اضطراری.','2–3 hours per week.':'۲ تا ۳ ساعت در هفته.','Saturdays 11:00 (Tehran time).':'شنبه‌ها ساعت ۱۱:۰۰ (به وقت تهران).','Feedback on role-play recordings.':'بازخورد روی ضبط نقش‌آفرینی‌ها.',
+'Learners preparing for the IELTS Academic or General test.':'زبان‌آموزانی که برای آیلتس آکادمیک یا جنرال آماده می‌شوند.','All four test sections, strategy and timed practice.':'هر چهار بخش آزمون، استراتژی و تمرین زمان‌دار.','6–8 hours per week.':'۶ تا ۸ ساعت در هفته.','Sundays & Wednesdays 18:00 (Tehran time).':'یکشنبه‌ها و چهارشنبه‌ها ساعت ۱۸:۰۰ (به وقت تهران).','Band-style feedback on writing and speaking.':'بازخورد به سبک نمرهٔ آیلتس برای رایتینگ و اسپیکینگ.',
+/* level */
+'Goals & Level Check':'هدف و تعیین سطح','What is your main goal for learning English?':'هدف اصلی شما از یادگیری انگلیسی چیست؟',
+'Everyday communication':'ارتباط روزمره','Study / exams (IELTS)':'تحصیل / آزمون (آیلتس)','Work':'کار','Travel':'سفر','Other':'سایر',
+'Quick checks':'آزمون‌های کوتاه','Listening check':'آزمون شنیداری','Listen to 3 short clips':'گوش دادن به ۳ فایل کوتاه','Reading check':'آزمون خواندن','Read 2 short texts':'خواندن ۲ متن کوتاه','Language knowledge':'دانش زبانی','Vocabulary and grammar':'واژگان و دستور زبان','Speaking / writing sample':'نمونهٔ گفتار / نوشتار','Optional':'اختیاری','reviewed by a teacher':'بررسی توسط معلم','Choose a goal to continue':'برای ادامه یک هدف انتخاب کنید',
+'Your Recommendation':'پیشنهاد ما','Suggested starting point':'نقطهٔ شروع پیشنهادی','Why this course fits':'چرا این دوره مناسب شماست','Ask for advice':'مشاوره بگیرید','View Course':'مشاهدهٔ دوره',
+/* sign in */
+'Sign In / Create Account':'ورود / ساخت حساب','Sign in or create an account with your mobile number.':'با شمارهٔ موبایل وارد شوید یا حساب بسازید.','Mobile number':'شمارهٔ موبایل','Enter the 4-digit code sent by SMS':'کد ۴ رقمی پیامک‌شده را وارد کنید','Demo: type any 4 digits':'نسخهٔ نمایشی: هر ۴ رقمی وارد کنید','Verify':'تأیید','Resend code':'ارسال دوبارهٔ کد','Send Code':'ارسال کد','We only use your number for sign-in and class reminders.':'شمارهٔ شما فقط برای ورود و یادآوری کلاس استفاده می‌شود.',
+/* confirm / orient */
+'You are about to enrol in this course:':'در حال ثبت‌نام در این دوره هستید:','First live class:':'اولین کلاس آنلاین:','Thursday 19:00':'پنجشنبه ۱۹:۰۰','(Tehran time)':'(به وقت تهران)','Back to Course Details':'بازگشت به جزئیات دوره',
+'Get Ready for Your Course':'برای دوره آماده شوید','4 quick steps, about 5 minutes':'۴ قدم سریع، حدود ۵ دقیقه','Check access':'بررسی دسترسی','Make sure you can open your course':'مطمئن شوید دوره برایتان باز می‌شود','Test audio':'آزمایش صدا','Check your sound and microphone':'بلندگو و میکروفون را بررسی کنید','Meet your course':'آشنایی با دوره','See the course overview':'نمای کلی دوره را ببینید','See first task':'دیدن اولین تکلیف','Start a short learning task':'یک تکلیف کوتاه را شروع کنید','Start My Course':'شروع دورهٔ من',
+/* home */
+'My Learning':'یادگیری من','Continue Learning':'ادامهٔ یادگیری','Next: Practice exercise':'بعدی: تمرین','Next: Speaking task':'بعدی: تکلیف گفتاری','Next Live Class':'کلاس آنلاین بعدی','Thu, 19:00 (60 min)':'پنجشنبه ۱۹:۰۰ (۶۰ دقیقه)','Daily conversations':'گفت‌وگوهای روزمره','View preparation':'آمادگی پیش از کلاس','Join Class':'ورود به کلاس','Feedback Ready':'بازخورد آماده است','Your writing task "A short introduction" has feedback.':'تکلیف نوشتاری «یک معرفی کوتاه» بازخورد گرفته است.','Review & Retry':'مرور و تلاش دوباره','This Week':'این هفته','Explore more courses':'دوره‌های دیگر','Your current course stays saved':'دورهٔ فعلی شما ذخیره می‌ماند',
+'Introducing yourself':'معرفی خود','Daily routines':'کارهای روزانه','Food & shopping':'غذا و خرید','Getting around':'رفت‌وآمد در شهر','Making plans':'برنامه‌ریزی',
+'Attend live class':'شرکت در کلاس آنلاین','Thu 19:00':'پنجشنبه ۱۹:۰۰','by Tue':'تا سه‌شنبه','by Fri':'تا جمعه','by Sun':'تا یکشنبه','Practise: speaking task':'تمرین: تکلیف گفتاری','Open Unit 1':'باز کردن درس ۱',
+/* my course / unit */
+'Course Overview':'نمای کلی دوره','Outcomes, units and schedule':'اهداف، درس‌ها و زمان‌بندی','Units':'درس‌ها','In progress':'در حال انجام','Locked':'قفل','More':'بیشتر','Live Classes':'کلاس‌های آنلاین','Next: Thu 19:00':'بعدی: پنجشنبه ۱۹:۰۰','Assignments':'تکالیف','1 has feedback':'۱ تکلیف بازخورد دارد','Recordings':'فیلم کلاس‌ها','Past classes':'کلاس‌های گذشته','Resources':'منابع','Notes, vocabulary, links':'جزوه، واژگان، لینک‌ها','Course Questions':'پرسش‌های درسی','Ask your teacher':'از معلم بپرسید',
+'Goal:':'هدف:','Introduce yourself':'خودتان را معرفی کنید','Short model + notes':'نمونهٔ کوتاه + جزوه','Live Class':'کلاس آنلاین','Exercise + speaking task':'تمرین + تکلیف گفتاری','Recall key language':'مرور عبارت‌های کلیدی','Start':'شروع','Resume':'ادامه','Ask about this unit':'سؤال دربارهٔ این درس',
+'Short model':'نمونهٔ کوتاه','Watch: Ali introduces himself (1:40)':'تماشا: علی خودش را معرفی می‌کند (۱:۴۰)','Transcript / notes':'متن و جزوه','Key phrases: I\'m…, I\'m from…, I work as…':'عبارت‌های کلیدی: I\'m…، I\'m from…، I work as…','Preparation check':'بررسی آمادگی','2 quick questions':'۲ سؤال سریع','Go to Lesson & Practice':'رفتن به درس و تمرین',
+/* quiz */
+'Nice work. Next is a short speaking task, reviewed by your teacher.':'آفرین! مرحلهٔ بعد یک تکلیف گفتاری کوتاه است که معلم آن را بررسی می‌کند.','Next task: Speaking':'تکلیف بعدی: گفتاری','Try again':'دوباره امتحان کنید','Objective exercise':'تمرین تستی','Correct!':'درست است!','Not quite.':'نه کاملاً.','Next question':'سؤال بعدی','See result':'دیدن نتیجه','Submit answer':'ثبت پاسخ',
+'Use "am" with "I": I am (I\'m) Sara.':'با I از am استفاده می‌کنیم: I am (I\'m) Sara.','Repeat the phrase and add "too": Nice to meet you, too.':'همان جمله را تکرار کنید و too اضافه کنید: Nice to meet you, too.','"You" takes "are": Where are you from?':'با you از are استفاده می‌کنیم: Where are you from?',
+/* speaking */
+'Submitted. Awaiting feedback':'ارسال شد؛ در انتظار بازخورد','Your teacher usually replies within 48 hours. You can keep working on other tasks while you wait.':'معلم معمولاً تا ۴۸ ساعت پاسخ می‌دهد. در این مدت می‌توانید تکالیف دیگر را انجام دهید.','Go to Review':'رفتن به مرور','See an example of feedback':'دیدن نمونهٔ بازخورد',
+'Speak for 30–60 seconds. Say your name, where you\'re from, what you do, and one hobby.':'۳۰ تا ۶۰ ثانیه به انگلیسی صحبت کنید: نام، اهل کجا هستید، چه کار می‌کنید و یک سرگرمی.','Record':'ضبط','Type':'تایپ','Submit assignment':'ارسال تکلیف','Play':'پخش','Re-record':'ضبط دوباره','Recording… tap to stop':'در حال ضبط… برای توقف بزنید','Tap to start recording':'برای شروع ضبط بزنید','Drafts are saved automatically':'پیش‌نویس‌ها خودکار ذخیره می‌شوند',
+/* feedback */
+'Feedback':'بازخورد','Writing task':'تکلیف نوشتاری','A short introduction':'یک معرفی کوتاه','ORIGINAL SUBMISSION':'پاسخ اولیه','Ms. Karimi':'خانم کریمی','Teacher':'معلم','2 hours ago':'۲ ساعت پیش','✓ What went well':'✓ نقاط قوت','Clear structure: name → city → job → hobby. Good!':'ساختار روشن: نام ← شهر ← شغل ← سرگرمی. عالی!','↑ What to improve':'↑ برای بهتر شدن','→ Next step':'← قدم بعدی','Rewrite with the 3 corrections and add one more sentence about your family.':'متن را با این ۳ اصلاح دوباره بنویسید و یک جمله دربارهٔ خانواده‌تان اضافه کنید.','Listen to audio note':'گوش دادن به پیام صوتی','Revised attempt sent.':'نسخهٔ اصلاح‌شده ارسال شد.','Your teacher will review it. Feedback takes time, so keep going with your unit.':'معلم آن را بررسی می‌کند. بازخورد کمی زمان می‌برد؛ درس را ادامه دهید.','Revise & Resubmit':'اصلاح و ارسال دوباره','Ask about feedback':'سؤال دربارهٔ بازخورد','Return to Unit':'بازگشت به درس',
+'Edit your answer using your teacher\'s feedback.':'پاسخ خود را با توجه به بازخورد معلم ویرایش کنید.','Remember: add one sentence about your family.':'یادتان باشد: یک جمله دربارهٔ خانواده اضافه کنید.','Send for review':'ارسال برای بررسی',
+/* summary */
+'8 phrases':'۸ عبارت','flashcards':'فلش‌کارت','Apply without the model':'کاربرد بدون نمونه','Introduce a friend in 3 sentences':'یک دوست را در ۳ جمله معرفی کنید','Summary':'خلاصه','Completed tasks':'تکالیف انجام‌شده','Demonstrated skills':'مهارت‌های نشان‌داده‌شده','Using "to be" for introductions':'استفاده از to be برای معرفی','Items to revisit':'موارد نیازمند مرور','"like + -ing", prepositions of time':'like + -ing و حروف اضافهٔ زمان','Next Unit':'درس بعدی',
+/* class */
+'Topic':'موضوع','Learning goal':'هدف یادگیری','Practise speaking and build confidence':'تمرین مکالمه و افزایش اعتمادبه‌نفس','Scheduled time':'زمان کلاس','Thu, 19:00 (Tehran)':'پنجشنبه ۱۹:۰۰ (تهران)','60 minutes':'۶۰ دقیقه','Preparation':'آمادگی','Read the short text and note 2–3 ideas':'متن کوتاه را بخوانید و ۲ تا ۳ ایده یادداشت کنید','Having trouble?':'مشکل دارید؟','Missed class?':'کلاس را از دست دادید؟',
+'Preparation & Check':'آمادگی و بررسی','Preparation task':'تکلیف آمادگی','Read: "A day in Tehran" (2 min) and note ideas':'بخوانید: «یک روز در تهران» (۲ دقیقه) و ایده‌ها را یادداشت کنید','Audio / device check':'بررسی صدا و دستگاه','Microphone, speakers, connection':'میکروفون، بلندگو، اینترنت','Use headphones and a stable connection for the best class.':'برای بهترین کیفیت از هدفون و اینترنت پایدار استفاده کنید.',
+'Quick Troubleshooting':'رفع سریع مشکل','Check your internet connection (use a stable network)':'اتصال اینترنت را بررسی کنید (از شبکهٔ پایدار استفاده کنید)','Allow the classroom pop-up or new tab':'اجازهٔ باز شدن پنجره یا زبانهٔ کلاس را بدهید','Check your microphone/speakers and refresh the page':'میکروفون و بلندگو را بررسی و صفحه را تازه کنید','Retry Class':'تلاش دوباره برای ورود','Contact Support':'تماس با پشتیبانی','Use Catch-up Route':'مسیر جبرانی',
+'Catch-up':'جبران کلاس','Class recording':'فیلم کلاس','58 min':'۵۸ دقیقه','Recordings may appear a few hours after class.':'فیلم کلاس ممکن است چند ساعت بعد اضافه شود.','Notes / transcript':'جزوه / متن','Class notes':'جزوهٔ کلاس','Key points from the class':'نکات کلیدی کلاس','Transcript':'متن گفتار','Spoken text':'متن صحبت‌ها','Catch-up task':'تکلیف جبرانی','Practise key language':'تمرین عبارت‌های کلیدی','A short task from the class':'یک تکلیف کوتاه از کلاس',
+/* progress */
+'Participation':'مشارکت','Tasks done':'تکالیف','Classes':'کلاس‌ها','Videos':'ویدیوها','Learning evidence (assessed)':'شواهد یادگیری (ارزیابی‌شده)','Speaking':'گفتار','Writing':'نوشتار','Listening':'شنیدار','Reading':'خواندن','1 task':'۱ تکلیف','awaiting feedback':'در انتظار بازخورد','No evidence yet':'هنوز شاهدی ثبت نشده','feedback given':'بازخورد داده شد','2 tasks assessed':'۲ تکلیف ارزیابی شد','1 task assessed':'۱ تکلیف ارزیابی شد','Participation ≠ mastery.':'مشارکت ≠ تسلط.','Skills grow from assessed work, not from time spent watching.':'مهارت از کارهای ارزیابی‌شده سنجیده می‌شود، نه از زمان تماشا.','History':'سابقه','Submission history':'سابقهٔ ارسال‌ها','Original → feedback → revised':'اولیه ← بازخورد ← اصلاح‌شده',
+/* help */
+'Learning question':'سؤال درسی','Technical issue':'مشکل فنی','I can\'t hear the teacher in class':'صدای معلم را در کلاس نمی‌شنوم','Check that the browser has microphone/speaker permission, then refresh the class tab.':'مطمئن شوید مرورگر اجازهٔ میکروفون و بلندگو دارد و سپس صفحهٔ کلاس را تازه کنید.','I didn\'t get the SMS code':'کد پیامکی را دریافت نکردم','Wait 60 seconds and tap "Resend code". Check that your number is correct.':'۶۰ ثانیه صبر کنید و «ارسال دوبارهٔ کد» را بزنید. درستی شماره را بررسی کنید.','The class page won\'t open':'صفحهٔ کلاس باز نمی‌شود','Allow pop-ups for this app, or copy the class link into Chrome.':'اجازهٔ پاپ‌آپ را بدهید یا لینک کلاس را در کروم باز کنید.',
+'Still stuck? Send a request':'هنوز مشکل دارید؟ درخواست بفرستید','Category: Live class':'دسته: کلاس آنلاین','Sign-in':'ورود','Recording':'فیلم کلاس','Send Request':'ارسال درخواست','How do live classes work?':'کلاس‌های آنلاین چطور برگزار می‌شوند؟','Each week you join one live class on BigBlueButton from Class Details. Recordings are added afterwards.':'هر هفته از صفحهٔ جزئیات کلاس وارد یک کلاس آنلاین در BigBlueButton می‌شوید. فیلم کلاس بعداً اضافه می‌شود.','How long does feedback take?':'بازخورد چقدر طول می‌کشد؟','Usually within 48 hours. You can keep working while you wait.':'معمولاً تا ۴۸ ساعت. در این مدت می‌توانید ادامه دهید.','Ask a question':'سؤال بپرسید','Ask a Question':'ارسال سؤال','Return to task':'بازگشت به تکلیف',
+/* account / resources */
+'Reza Ahmadi':'رضا احمدی','Profile & goals':'پروفایل و اهداف','My enrolments & access':'ثبت‌نام‌ها و دسترسی من','1 active course':'۱ دورهٔ فعال','Notification preferences':'تنظیمات اعلان','SMS + in-app':'پیامک + داخل اپ','Sign-in & recovery':'ورود و بازیابی','Phone number':'شمارهٔ تلفن','Privacy & recording info':'حریم خصوصی و ضبط کلاس','How recordings are used':'نحوهٔ استفاده از فیلم‌ها','Sign out':'خروج',
+'Course notes':'جزوهٔ دوره','Unit 1 summary':'خلاصهٔ درس ۱','Vocabulary review':'مرور واژگان','24 words':'۲۴ واژه','Relevant public lessons':'درس‌های عمومی مرتبط','Hand-picked videos':'ویدیوهای منتخب','External & optional':'خارجی و اختیاری','Telegram channel':'کانال تلگرام','Community updates':'اخبار جامعهٔ زبان‌آموزان','Instagram':'اینستاگرام','Daily vocabulary posts':'پست‌های روزانهٔ واژگان','These links are optional. All core course work stays inside the app.':'این لینک‌ها اختیاری‌اند. همهٔ کارهای اصلی دوره داخل اپ انجام می‌شود.',
+'External classroom: BigBlueButton':'کلاس خارجی: BigBlueButton','The class opens in a new tab. When it ends, close that tab and come back here. You\'ll return to Unit 1.':'کلاس در زبانهٔ جدید باز می‌شود. پس از پایان، آن را ببندید و به اینجا برگردید؛ مستقیم به درس ۱ برمی‌گردید.','Open BigBlueButton':'باز کردن BigBlueButton',
+/* toasts */
+'▶ Sample lesson would play here (2 min)':'▶ درس نمونه اینجا پخش می‌شود (۲ دقیقه)','▶ Sample lesson would play here':'▶ درس نمونه اینجا پخش می‌شود','Code sent again':'کد دوباره ارسال شد','SMS code sent':'کد پیامکی ارسال شد','2 new notifications':'۲ اعلان جدید','Write something first':'اول چیزی بنویسید','Assignment submitted':'تکلیف ارسال شد','▶ Playing your recording':'▶ پخش صدای شما','▶ Teacher audio note (0:45)':'▶ پیام صوتی معلم (۰:۴۵)','Revised attempt submitted':'نسخهٔ اصلاح‌شده ارسال شد','Flashcards open here':'فلش‌کارت‌ها اینجا باز می‌شوند','Task opens here':'تکلیف اینجا باز می‌شود','Unit 2 unlocks when your teacher confirms Unit 1':'درس ۲ پس از تأیید درس ۱ توسط معلم باز می‌شود','Opening BigBlueButton…':'در حال باز کردن BigBlueButton…','Reading opens here':'متن اینجا باز می‌شود','✓ Microphone and speakers OK':'✓ میکروفون و بلندگو سالم است','▶ Class recording would play here':'▶ فیلم کلاس اینجا پخش می‌شود','Notes open here':'جزوه اینجا باز می‌شود','Transcript opens here':'متن اینجا باز می‌شود','▶ Model video would play here':'▶ ویدیوی نمونه اینجا پخش می‌شود','Question sent':'سؤال ارسال شد','your teacher will reply':'معلم پاسخ می‌دهد','Profile opens here':'پروفایل اینجا باز می‌شود','Notification settings open here':'تنظیمات اعلان اینجا باز می‌شود','Sign-in settings open here':'تنظیمات ورود اینجا باز می‌شود','Privacy info opens here':'اطلاعات حریم خصوصی اینجا باز می‌شود','Signed out':'خارج شدید','Vocabulary opens here':'واژگان اینجا باز می‌شود','Lesson list opens here':'فهرست درس‌ها اینجا باز می‌شود','Opens outside the app':'بیرون از اپ باز می‌شود','Enter the 4-digit code':'کد ۴ رقمی را وارد کنید','Welcome back! (demo: enrolled in Everyday English)':'خوش برگشتید! (نمایشی: ثبت‌نام در انگلیسی روزمره)','Too short, try again':'خیلی کوتاه بود، دوباره ضبط کنید','we\'ll reply in Notifications':'پاسخ در اعلان‌ها می‌آید','Ticket #1042 created':'تیکت ۱۰۴۲ ثبت شد'
+};
+const FA_RX=[
+ [/^(\d+) weeks$/,m=>`${m[1]} هفته`],
+ [/^Unit (\d+)$/,m=>`درس ${m[1]}`],
+ [/^Unit (\d+) of (\d+)$/,m=>`درس ${m[1]} از ${m[2]}`],
+ [/^Unit (\d+): (.+)$/,m=>`درس ${m[1]}: ${trS(m[2])}`],
+ [/^Week (\d+)$/,m=>`هفتهٔ ${m[1]}`],
+ [/^QUESTION (\d+) OF (\d+)$/,m=>`سؤال ${m[1]} از ${m[2]}`],
+ [/^(\d+) \/ (\d+) correct$/,m=>`${m[1]} از ${m[2]} درست`],
+ [/^Your recording$/,()=>'ضبط شما'],
+ [/^✓ (.+) completed$/,m=>`✓ ${trS(m[1])} انجام شد`],
+ [/^Unit (\d+) unlocks after Unit (\d+)$/,m=>`درس ${m[1]} پس از درس ${m[2]} باز می‌شود`]
+];
+function trS(t){ if(FA[t]!=null) return FA[t];
+  for(const [re,f] of FA_RX){const m=t.match(re); if(m) return f(m);}
+  if(t.includes(' · ')) return t.split(' · ').map(trS).join(' · ');
+  return t; }
+const faDigits=s=>s.replace(/(?<![A-Za-z\d])\d+/g,d=>d.replace(/\d/g,c=>'۰۱۲۳۴۵۶۷۸۹'[c]));
+function applyLang(rootEl){
+  const w=document.createTreeWalker(rootEl,NodeFilter.SHOW_TEXT); let n;
+  while((n=w.nextNode())){
+    if(n._en===undefined) n._en=n.nodeValue;
+    const p=n.parentElement; if(!p||p.closest('[lang=en],script,style')) continue;
+    if(LANG!=='fa'){ n.nodeValue=n._en; continue; }
+    const m=n._en.match(/^(\s*)([\s\S]*?)(\s*)$/); if(!m[2]) continue;
+    n.nodeValue=m[1]+faDigits(trS(m[2]))+m[3];
+  }
+  rootEl.querySelectorAll('[placeholder]').forEach(e=>{ if(e.dataset.ph===undefined) e.dataset.ph=e.placeholder; if(!e.closest('[lang=en]')) e.placeholder=LANG==='fa'?trS(e.dataset.ph):e.dataset.ph; });
+}
+function setLang(l){ LANG=l; try{localStorage.setItem('el-lang',l)}catch(e){}
+  document.documentElement.lang=l; document.documentElement.dir=l==='fa'?'rtl':'ltr';
+  document.getElementById('l-en').classList.toggle('on',l==='en'); document.getElementById('l-fa').classList.toggle('on',l==='fa');
+  applyLang(document.querySelector('.side')); render(); }
+
+/* ---------- data ---------- */
+const COURSES={
+ everyday:{name:'Everyday English',level:'Beginner (A1–A2)',sched:'Flexible schedule · 10 weeks',icon:'msg',
+   who:'Adults who want to speak confidently in daily situations: greetings, shopping, travel, small talk.',
+   out:'Introduce yourself, talk about routines, ask for things, make plans, and understand short conversations.',
+   load:'About 3–4 hours per week: 1 live class + short self-study tasks.',
+   class:'Live class every Thursday, 19:00 (Tehran time), 60 minutes, on BigBlueButton.',
+   fb:'Your teacher gives written and audio feedback on every speaking and writing task.'},
+ work:{name:'English for Work',level:'Intermediate (B1)',sched:'8 weeks',icon:'brief',
+   who:'Professionals who use English in emails, meetings and calls.',out:'Write clear emails, run short meetings, present ideas.',
+   load:'4–5 hours per week.',class:'Tuesdays 20:00 (Tehran time).',fb:'Feedback on emails and short presentations.'},
+ travel:{name:'English for Travel',level:'Beginner (A2)',sched:'4 weeks',icon:'plane',
+   who:'Anyone planning a trip abroad.',out:'Airport, hotel, directions, restaurants, emergencies.',
+   load:'2–3 hours per week.',class:'Saturdays 11:00 (Tehran time).',fb:'Feedback on role-play recordings.'},
+ ielts:{name:'IELTS Preparation',level:'Upper-intermediate (B2)',sched:'12 weeks',icon:'award',
+   who:'Learners preparing for the IELTS Academic or General test.',out:'All four test sections, strategy and timed practice.',
+   load:'6–8 hours per week.',class:'Sundays & Wednesdays 18:00 (Tehran time).',fb:'Band-style feedback on writing and speaking.'}
+};
+const UNITS=['Introducing yourself','Daily routines','Food & shopping','Getting around','Making plans'];
+const QUIZ=[
+ {q:'Hi, I ___ Sara. I\'m from Shiraz.',o:['is','am','are'],a:1,ex:'Use "am" with "I": I am (I\'m) Sara.'},
+ {q:'"Nice to meet you." What is the best reply?',o:['Me too meet.','You\'re welcome.','Nice to meet you, too.'],a:2,ex:'Repeat the phrase and add "too": Nice to meet you, too.'},
+ {q:'Where ___ you from?',o:['are','is','do'],a:0,ex:'"You" takes "are": Where are you from?'}
+];
+const GOALS=['Everyday communication','Study / exams (IELTS)','Work','Travel','Other'];
+
+/* ---------- state ---------- */
+const fresh=()=>({enrolled:false,course:null,pending:null,hist:[],filter:'All',goal:null,lvl:{},otpSent:false,
+  orient:[false,false,false,false],unit:[true,false,false,false],quiz:{i:0,pick:null,checked:false,score:0,done:false},
+  rec:{state:'idle',sec:0,mode:'rec',text:''},submitted:false,revised:false,helpType:null,accordion:null});
+let S=fresh(), cur='welcome', timer=null;
+
+/* ---------- router ---------- */
+function go(id){ if(cur!==id) S.hist.push(cur); cur=id; render(); }
+function root(id){ S.hist=[]; cur=id; render(); }
+function back(){ cur=S.hist.pop()||(S.enrolled?'home':'welcome'); render(); }
+function toast(m){const t=document.getElementById('toast'); if(!t)return; t.textContent=LANG==='fa'?faDigits(trS(m)):m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200);}
+function resetDemo(){clearInterval(timer); S=fresh(); root('welcome');}
+function toggleTheme(){const r=document.documentElement; const dark=r.dataset.theme? r.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme=dark?'light':'dark';}
+
+const row=(icon,t,sub,on,extra='')=>`<button class="row" onclick="${on}"><span class="ic">${ic(icon)}</span><span class="grow"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${extra}<span class="chev">${ic('chev')}</span></button>`;
+const C=()=>COURSES[S.course||'everyday'];
+const langChip=()=>`<div style="text-align:end" lang="en"><button class="chip" onclick="setLang(LANG==='fa'?'en':'fa')">🌐 ${LANG==='fa'?'English':'فارسی'}</button></div>`;
+
+/* ---------- screens ---------- */
+const SCREENS={
+welcome:()=>({nav:'guest',tab:'explore',noTop:true,body:`
+  ${langChip()}
+  <div class="hero" style="padding-top:8px"><div class="logo">${ic('book')}</div>
+  <h1>Welcome to<br>English Learning</h1><p>Build your English step by step, with live classes and real teacher feedback.</p></div>
+  <button class="card c-brand" style="width:100%;text-align:center" onclick="toast('▶ Sample lesson would play here (2 min)')">
+    <div style="margin:0 auto 6px;width:48px;color:var(--brand)">${ic('play','style="width:48px;height:48px"')}</div>
+    <h3>Watch a Sample Lesson</h3><p>1–3 minutes · no sign-in needed</p></button>
+  <button class="btn" onclick="go('catalogue')">${ic('book')} Explore Courses</button>
+  ${row('chart','Find My Level','Short placement check · ~10 min',"go('level')")}
+  ${row('user','Sign In','With your phone number',"go('signin')")}
+  ${row('help','Get Help','FAQ and support',"go('help')")}`}),
+
+catalogue:()=>{const f=['All','Beginner','Intermediate','Advanced'];
+  const list=Object.entries(COURSES).filter(([k,c])=>S.filter==='All'||(S.filter==='Advanced'?/B2|C1/.test(c.level):c.level.startsWith(S.filter)));
+  return {title:'Course Catalogue',nav:'guest',tab:'explore',back:S.hist.length>0,body:`
+  <div class="chips">${f.map(x=>`<button class="chip ${S.filter===x?'on':''}" onclick="S.filter='${x}';render()">${x}</button>`).join('')}</div>
+  ${list.map(([k,c])=>row(c.icon,c.name,c.level+' · '+c.sched,`S.course='${k}';go('course')`)).join('')||'<p class="muted mt">No courses at this level yet.</p>'}
+  <div class="note info">${ic('target')}<span>Not sure where to start? <a href="#" onclick="go('level');return false" style="color:var(--brand);font-weight:600">Find My Level</a></span></div>`}},
+
+course:()=>{const c=C(); const owned=S.enrolled; return {title:'Course Details',nav:S.enrolled?'enrolled':'guest',tab:S.enrolled?'mycourse':'explore',back:true,body:`
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><span class="ic" style="width:52px;height:52px">${ic(c.icon)}</span>
+  <div><h3 style="font-size:19px">${c.name}</h3><span class="muted" style="font-size:13px">${c.level} · ${c.sched}</span></div></div>
+  <details open><summary>${ic('user')} Who it is for</summary><div>${c.who}</div></details>
+  <details><summary>${ic('target')} Learning outcomes</summary><div>${c.out}</div></details>
+  <details><summary>${ic('chart')} Starting level</summary><div>${c.level}</div></details>
+  <details><summary>${ic('clock')} Weekly workload</summary><div>${c.load}</div></details>
+  <details><summary>${ic('cal')} Schedule</summary><div>${c.class}</div></details>
+  <details><summary>${ic('msg')} Feedback offered</summary><div>${c.fb}</div></details>
+  <details><summary>${ic('play')} Sample lesson</summary><div><button class="btn ghost sm" onclick="toast('▶ Sample lesson would play here')">Watch sample</button></div></details>
+  ${owned&&S.course==='everyday'?`<button class="btn" onclick="root('mycourse')">Go to My Course</button>`:
+   `<button class="btn" onclick="S.pending=S.course; S.enrolled&&S.otpSent? go('confirm'): go('signin')">Enrol ${ic('chev')}</button>
+   <button class="btn ghost" onclick="go('level')">Not sure? Find My Level</button>`}`}},
+
+level:()=>({title:'Goals & Level Check',nav:'guest',tab:'level',back:S.hist.length>0,body:`
+  <p class="q" style="margin-top:0">What is your main goal for learning English?</p>
+  ${GOALS.map((g,i)=>`<button class="radio ${S.goal===i?'on':''}" onclick="S.goal=${i};render()"><span class="dot"></span>${g}</button>`).join('')}
+  <p class="sect" style="margin-top:22px">Quick checks</p>
+  ${[['head','Listening check','Listen to 3 short clips'],['book','Reading check','Read 2 short texts'],['layers','Language knowledge','Vocabulary and grammar'],['mic','Speaking / writing sample','Optional · reviewed by a teacher']].map(([i,t,s],k)=>
+    `<button class="row" onclick="S.lvl[${k}]=true;render();toast('✓ ${t} completed')"><span class="ic">${ic(i)}</span><span class="grow"><b>${t}</b><small>${s}</small></span>${S.lvl[k]?`<span class="tag">Done</span>`:`<span class="chev">${ic('chev')}</span>`}</button>`).join('')}
+  <button class="btn" ${S.goal===null?'disabled':''} onclick="go('recommend')">Continue ${ic('chev')}</button>
+  ${S.goal===null?'<p class="muted center mt" style="font-size:12.5px">Choose a goal to continue</p>':''}`}),
+
+recommend:()=>{const k=S.goal===1?'ielts':S.goal===2?'work':S.goal===3?'travel':'everyday'; const c=COURSES[k];
+  return {title:'Your Recommendation',nav:'guest',tab:'level',back:true,body:`
+  <div class="center" style="color:var(--warn);margin:8px 0">${ic('award','style="width:48px;height:48px"')}</div>
+  <div class="card c-yellow center"><p>Suggested starting point</p><h3 style="font-size:20px;margin-top:4px">${c.name}</h3><p>${c.level}</p></div>
+  <details open><summary>${ic('help')} Why this course fits</summary><div>${L(`Your goal is <b>${GOALS[S.goal??0].toLowerCase()}</b>, and your checks suggest you are ready for ${c.level.split(' ')[0].toLowerCase()} material. This is a starting point. Your teacher can move you if needed.`,
+   `هدف شما <b>${trS(GOALS[S.goal??0])}</b> است و نتیجهٔ آزمون‌ها نشان می‌دهد برای سطح «${trS(c.level)}» آماده‌اید. این فقط نقطهٔ شروع است و معلم در صورت نیاز سطح شما را تغییر می‌دهد.`)}</div></details>
+  <details><summary>${ic('msg')} Ask for advice</summary><div>${L('Not sure?','مطمئن نیستید؟')} <a href="#" style="color:var(--brand)" onclick="go('help');return false">${L('Ask our team','از تیم ما بپرسید')}</a>${L(' and a teacher will reply.',' تا یک معلم پاسخ دهد.')}</div></details>
+  <button class="btn" onclick="S.course='${k}';go('course')">View Course ${ic('chev')}</button>`}},
+
+signin:()=>({title:'Sign In / Create Account',nav:'guest',tab:'signin',back:S.hist.length>0,body:`
+  <p class="muted">${S.pending?L(`Sign in or create an account to enrol in <b style="color:var(--text)">${COURSES[S.pending].name}</b>.`,`برای ثبت‌نام در دورهٔ <b style="color:var(--text)">${trS(COURSES[S.pending].name)}</b> وارد شوید یا حساب بسازید.`):'Sign in or create an account with your mobile number.'}</p>
+  <label class="l">${ic('phone','style="width:15px;height:15px;vertical-align:-2px"')} Mobile number</label>
+  <input class="field" id="ph" inputmode="tel" placeholder="0912 345 6789" value="${S.phone||''}">
+  ${S.otpSent?`
+   <label class="l" style="margin-top:18px">${ic('shield','style="width:15px;height:15px;vertical-align:-2px"')} Enter the 4-digit code sent by SMS</label>
+   <div class="otp">${[0,1,2,3].map(i=>`<input maxlength="1" inputmode="numeric" oninput="if(this.value&&this.nextElementSibling)this.nextElementSibling.focus()">`).join('')}</div>
+   <p class="center muted" style="font-size:12.5px">Demo: type any 4 digits</p>
+   <button class="btn" onclick="verify()">Verify ${ic('check')}</button>
+   <div class="flexb"><button class="btn ghost sm" style="flex:1" onclick="toast('Code sent again')">${ic('refresh')} Resend code</button>
+   <button class="btn ghost sm" style="flex:1" onclick="go('help')">${ic('help')} Get Help</button></div>`
+  :`<button class="btn" onclick="S.phone=document.getElementById('ph').value;S.otpSent=true;render();toast('SMS code sent')">Send Code ${ic('chev')}</button>`}
+  <div class="note info">${ic('lock')}<span>We only use your number for sign-in and class reminders.</span></div>`}),
+
+confirm:()=>{const c=COURSES[S.pending||'everyday']; return {title:'Confirm Enrolment',back:true,body:`
+  <div class="center" style="color:var(--brand);margin:16px 0 6px">${ic('check','style="width:52px;height:52px;border:3px solid;border-radius:50%;padding:8px"')}</div>
+  <h3 class="center" style="font-size:20px">Confirm Enrolment</h3><p class="center muted">You are about to enrol in this course:</p>
+  ${row(c.icon,c.name,c.level+' · '+c.sched,"go('course')")}
+  <div class="note">${ic('cal')}<span>First live class: <b>Thursday 19:00</b> (Tehran time)</span></div>
+  <button class="btn" onclick="S.enrolled=true;S.course=S.pending||'everyday';S.pending=null;S.hist=[];go('orient')">Confirm Enrolment ${ic('chev')}</button>
+  <button class="btn ghost" onclick="back()">${ic('back')} Back to Course Details</button>`}},
+
+orient:()=>{const items=[['Check access','Make sure you can open your course'],['Test audio','Check your sound and microphone'],['Meet your course','See the course overview'],['See first task','Start a short learning task']];
+  return {title:'Orientation',body:`
+  <h3 class="center" style="font-size:20px;margin:6px 0 2px">Get Ready for Your Course</h3><p class="center muted">4 quick steps, about 5 minutes</p>
+  <div class="mt">${items.map(([t,s],i)=>`<button class="check ${S.orient[i]?'on':''}" onclick="S.orient[${i}]=!S.orient[${i}];render()"><span class="box">${ic('check')}</span><span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>
+  <button class="btn" onclick="root('home')">Start My Course ${ic('chev')}</button>`}},
+
+home:()=>({nav:'enrolled',tab:'home',noTop:true,body:`
+  <div style="display:flex;align-items:center;gap:10px;margin:4px 0 12px">${ic('grad','style="width:30px;height:30px"')}<h2 style="font-size:24px;flex:1">My Learning</h2>
+  <button class="iconbtn" onclick="toast('2 new notifications')">${ic('bell')}</button></div>
+  <button class="row" style="margin:0 0 14px" onclick="go('account')"><span class="grow"><b>${C().name}</b><small>${C().level}</small></span><span class="chev">${ic('chev')}</span></button>
+  <div class="card c-blue"><div style="display:flex;gap:12px"><span class="ic">${ic('play')}</span><div class="grow"><h3>Continue Learning</h3><p>Unit 1: Introducing yourself · ${S.quiz.done?'Next: Speaking task':'Next: Practice exercise'}</p></div></div>
+    <div class="bar"><i style="width:${S.quiz.done?(S.submitted?75:55):35}%"></i></div>
+    <button class="btn" onclick="go('unit')">Continue</button></div>
+  <div class="card c-yellow"><div style="display:flex;gap:12px"><span class="ic">${ic('cal')}</span><div><h3>Next Live Class</h3><p>Thu, 19:00 (60 min) · Daily conversations</p></div></div>
+    <div class="flexb"><button class="btn ghost sm" style="flex:1" onclick="go('prep')">View preparation</button><button class="btn sm" style="flex:1" onclick="go('class')">Join Class</button></div></div>
+  <div class="card c-purple"><div style="display:flex;gap:12px"><span class="ic">${ic('check')}</span><div><h3>Feedback Ready</h3><p>Your writing task "A short introduction" has feedback.</p></div></div>
+    <button class="btn" onclick="go('feedback')">Review &amp; Retry</button></div>
+  <div class="card c-green" style="cursor:pointer" onclick="go('week')"><div style="display:flex;gap:12px"><span class="ic">${ic('cal')}</span><div class="grow"><h3>This Week</h3><p>Prepare · Attend · Practise · Review</p></div><span class="chev">${ic('chev')}</span></div></div>
+  <button class="row" onclick="go('catalogue')"><span class="ic">${ic('layers')}</span><span class="grow"><b>Explore more courses</b><small>Your current course stays saved</small></span><span class="chev">${ic('chev')}</span></button>`}),
+
+week:()=>({title:'Weekly Plan',nav:'enrolled',tab:'home',back:true,body:`
+  <p class="muted">Week 1 · Unit 1: Introducing yourself</p>
+  ${[['Prepare','by Tue',true],['Attend live class','Thu 19:00',false],['Practise: speaking task','by Fri',S.submitted],['Review','by Sun',false]].map(([t,s,d])=>
+   `<div class="check ${d?'on':''}"><span class="box">${ic('check')}</span><span class="grow"><b>${t}</b><small>${s}</small></span></div>`).join('')}
+  <button class="btn" onclick="go('unit')">Open Unit 1</button>`}),
+
+mycourse:()=>({title:'My Course',nav:'enrolled',tab:'mycourse',body:`
+  <div class="card c-brand"><h3>${C().name}</h3><p>${C().level} · Unit 1 of ${UNITS.length}</p><div class="bar"><i style="width:12%"></i></div></div>
+  ${row('target','Course Overview','Outcomes, units and schedule',"go('course')")}
+  <p class="sect">Units</p>
+  ${UNITS.map((u,i)=>`<button class="row" onclick="${i===0?"go('unit')":"toast('Unit "+(i+1)+" unlocks after Unit "+i+"')"}"><span class="ic" style="${i?'opacity:.5':''}">${i?ic('lock'):'1'}</span><span class="grow"><b>Unit ${i+1}: ${u}</b><small>${i===0?'In progress':'Locked'}</small></span><span class="chev">${ic('chev')}</span></button>`).join('')}
+  <p class="sect">More</p>
+  ${row('video','Live Classes','Next: Thu 19:00',"go('class')")}
+  ${row('file','Assignments','1 has feedback',"go('feedback')")}
+  ${row('play','Recordings','Past classes',"go('recording')")}
+  ${row('book','Resources','Notes, vocabulary, links',"go('resources')")}
+  ${row('help','Course Questions','Ask your teacher',"go('help')")}`}),
+
+unit:()=>{const steps=[['Prepare','Short model + notes','prep2'],['Live Class','Thu 19:00 · Daily conversations','class'],['Practice','Exercise + speaking task',S.quiz.done?'speak':'quiz'],['Review','Recall key language','summary']];
+  const done=[true,false,S.submitted,false];
+  return {title:'Unit 1',nav:'enrolled',tab:'mycourse',back:true,body:`
+  <h3 style="font-size:20px">Unit Overview</h3>
+  <div class="card c-brand mt" style="padding:10px 14px">${ic('target','style="vertical-align:-4px;width:18px"')} <b>Goal:</b> Introduce yourself</div>
+  ${steps.map(([t,s,to],i)=>`<button class="check ${done[i]?'on':''}" onclick="go('${to}')"><span class="box">${ic('check')}</span><span class="grow"><b>${t}</b><small>${s}</small></span><span class="chev">${ic('chev')}</span></button>`).join('')}
+  <button class="btn" onclick="go('${S.quiz.done?'speak':'quiz'}')">${S.quiz.done?'Resume':'Start'} ${ic('chev')}</button>
+  <div class="flexb"><button class="btn ghost sm" style="flex:1" onclick="go('resources')">${ic('book')} Resources</button><button class="btn ghost sm" style="flex:1" onclick="go('help')">${ic('help')} Ask about this unit</button></div>`}},
+
+prep2:()=>({title:'Prepare',nav:'enrolled',tab:'mycourse',back:true,body:`
+  <div class="card c-blue center" style="cursor:pointer" onclick="toast('▶ Model video would play here')"><div style="color:var(--brand)">${ic('play','style="width:52px;height:52px"')}</div><h3>Short model</h3><p>Watch: Ali introduces himself (1:40)</p></div>
+  ${row('file','Transcript / notes','Key phrases: I\'m…, I\'m from…, I work as…',"toast('Transcript opens here')")}
+  ${row('check','Preparation check','2 quick questions',"go('quiz')")}
+  <button class="btn" onclick="go('quiz')">Go to Lesson &amp; Practice ${ic('chev')}</button>`}),
+
+quiz:()=>{const z=S.quiz; if(z.done) return {title:'Practice',nav:'enrolled',tab:'mycourse',back:true,body:`
+  <div class="center" style="color:var(--brand);margin:20px 0 8px">${ic('award','style="width:56px;height:56px"')}</div>
+  <h3 class="center" style="font-size:22px">${z.score} / ${QUIZ.length} correct</h3><p class="center muted">Nice work. Next is a short speaking task, reviewed by your teacher.</p>
+  <button class="btn" onclick="go('speak')">Next task: Speaking ${ic('chev')}</button>
+  <button class="btn ghost" onclick="S.quiz={i:0,pick:null,checked:false,score:0,done:false};render()">${ic('refresh')} Try again</button>`};
+  const q=QUIZ[z.i]; return {title:'Practice',nav:'enrolled',tab:'mycourse',back:true,body:`
+  <div class="qnum">QUESTION ${z.i+1} OF ${QUIZ.length} · Objective exercise</div><div class="bar"><i style="width:${(z.i/QUIZ.length)*100}%"></i></div>
+  <p class="q" style="margin-top:16px" lang="en" dir="ltr">${q.q}</p>
+  ${q.o.map((o,i)=>{let c=''; if(z.checked){ if(i===q.a)c='right'; else if(i===z.pick)c='wrong'; } else if(z.pick===i)c='on';
+    return `<button class="radio ${c}" ${z.checked?'disabled':''} onclick="S.quiz.pick=${i};render()"><span class="dot"></span><span lang="en" dir="ltr">${o}</span></button>`}).join('')}
+  ${z.checked?`<div class="note ${z.pick===q.a?'info':''}">${ic('bulb')}<span><b>${z.pick===q.a?'Correct!':'Not quite.'}</b> ${q.ex}</span></div>
+    <button class="btn" onclick="nextQ()">${z.i<QUIZ.length-1?'Next question':'See result'} ${ic('chev')}</button>`
+  :`<button class="btn" ${z.pick===null?'disabled':''} onclick="S.quiz.checked=true;if(S.quiz.pick===QUIZ[S.quiz.i].a)S.quiz.score++;render()">Submit answer</button>`}`}},
+
+speak:()=>{const r=S.rec; if(S.submitted) return {title:'Speaking Task',nav:'enrolled',tab:'mycourse',back:true,body:`
+  <div class="center" style="color:var(--brand);margin:24px 0 8px">${ic('clock','style="width:52px;height:52px"')}</div>
+  <h3 class="center" style="font-size:20px">Submitted. Awaiting feedback</h3><p class="center muted">Your teacher usually replies within 48 hours. You can keep working on other tasks while you wait.</p>
+  <button class="btn" onclick="go('summary')">Go to Review ${ic('chev')}</button><button class="btn ghost" onclick="go('feedback')">See an example of feedback</button>`};
+  return {title:'Speaking Task',nav:'enrolled',tab:'mycourse',back:true,body:`
+  <div class="card c-yellow"><h3>Introduce yourself</h3><p>Speak for 30–60 seconds. Say your name, where you're from, what you do, and one hobby.</p></div>
+  <div class="tabs"><button class="${r.mode==='rec'?'on':''}" onclick="S.rec.mode='rec';render()">${ic('mic','style="width:16px;vertical-align:-3px"')} Record</button><button class="${r.mode==='type'?'on':''}" onclick="S.rec.mode='type';render()">${ic('kb','style="width:16px;vertical-align:-3px"')} Type</button></div>
+  ${r.mode==='type'?`<textarea class="field" rows="6" lang="en" dir="ltr" placeholder="Hi, I'm…" oninput="S.rec.text=this.value">${r.text}</textarea>
+    <button class="btn" onclick="if(!S.rec.text.trim()){toast('Write something first');return}S.submitted=true;render();toast('Assignment submitted')">Submit assignment</button>`:
+  r.state==='done'?`<div class="card center"><p class="muted">Your recording · 0:${String(r.sec).padStart(2,'0')}</p>
+    <div class="wave">${Array.from({length:32},(_,i)=>`<i style="height:${8+Math.abs(Math.sin(i*1.7))*28}px"></i>`).join('')}</div>
+    <button class="btn ghost sm" onclick="toast('▶ Playing your recording')">${ic('play')} Play</button></div>
+    <button class="btn" onclick="S.submitted=true;render();toast('Assignment submitted')">Submit assignment</button>
+    <button class="btn ghost" onclick="S.rec.state='idle';S.rec.sec=0;render()">${ic('refresh')} Re-record</button>`:
+  `<button class="rec ${r.state==='rec'?'live':''}" onclick="toggleRec()">${r.state==='rec'?ic('stop'):ic('mic')}</button>
+    <p class="center" style="font-size:22px;font-weight:650">0:${String(r.sec).padStart(2,'0')}</p>
+    <p class="center muted">${r.state==='rec'?'Recording… tap to stop':'Tap to start recording'}</p>`}
+  <p class="center muted mt" style="font-size:12.5px">${ic('file','style="width:14px;vertical-align:-2px"')} Drafts are saved automatically</p>`}},
+
+feedback:()=>({title:'Feedback',nav:'enrolled',tab:'progress',back:true,body:`
+  <p class="muted" style="font-size:13px">Writing task · Unit 1</p><h3 style="font-size:19px;margin-bottom:8px">A short introduction</h3>
+  <div class="card" style="background:var(--surface-2)"><p class="qnum">ORIGINAL SUBMISSION</p><p style="color:var(--text);margin-top:4px" lang="en" dir="ltr">"Hello, my name is Reza. I am from Isfahan. I am work in a bank and I like play football in weekend."</p></div>
+  <div class="card c-purple"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><span class="ic">${ic('user')}</span><div><b>Ms. Karimi</b><br><small class="muted">Teacher · 2 hours ago</small></div></div>
+    <div class="fb"><b>✓ What went well</b><p>Clear structure: name → city → job → hobby. Good!</p></div>
+    <div class="fb" style="border-color:var(--warn)"><b>↑ What to improve</b><p><span lang="en" dir="ltr">"I <s>am</s> work" → "I work"</span><br><span lang="en" dir="ltr">"like play" → "like playing"</span><br><span lang="en" dir="ltr">"in weekend" → "at the weekend"</span></p></div>
+    <div class="fb" style="border-color:#6b5bd6"><b>→ Next step</b><p>Rewrite with the 3 corrections and add one more sentence about your family.</p></div>
+    <button class="btn ghost sm mt" onclick="toast('▶ Teacher audio note (0:45)')">${ic('play')} Listen to audio note</button></div>
+  ${S.revised?`<div class="note info">${ic('clock')}<span><b>Revised attempt sent.</b> Your teacher will review it. Feedback takes time, so keep going with your unit.</span></div>`:
+  `<button class="btn" onclick="go('revise')">${ic('pen')} Revise &amp; Resubmit</button>`}
+  <div class="flexb"><button class="btn ghost sm" style="flex:1" onclick="go('help')">Ask about feedback</button><button class="btn ghost sm" style="flex:1" onclick="root('home');go('unit')">Return to Unit</button></div>`}),
+
+revise:()=>({title:'Revise & Resubmit',nav:'enrolled',tab:'progress',back:true,body:`
+  <p class="muted">Edit your answer using your teacher's feedback.</p>
+  <textarea class="field" rows="7" lang="en" dir="ltr">Hello, my name is Reza. I am from Isfahan. I work in a bank and I like playing football at the weekend.</textarea>
+  <div class="note">${ic('bulb')}<span>Remember: add one sentence about your family.</span></div>
+  <button class="btn" onclick="S.revised=true;back();toast('Revised attempt submitted')">Send for review</button>`}),
+
+summary:()=>({title:'Unit Summary',nav:'enrolled',tab:'mycourse',back:true,body:`
+  <div class="center" style="color:var(--brand);margin:8px 0">${ic('flag','style="width:44px;height:44px"')}</div>
+  <h3 class="center" style="font-size:20px;margin-bottom:12px">Unit 1: Introducing yourself</h3>
+  <p class="sect">Review</p>
+  ${row('book','Recall key language','8 phrases · flashcards',"toast('Flashcards open here')")}
+  ${row('target','Apply without the model','Introduce a friend in 3 sentences',"toast('Task opens here')")}
+  <p class="sect">Summary</p>
+  <div class="check on"><span class="box">${ic('check')}</span><span><b>Completed tasks</b><small>${L(`Practice exercise (${S.quiz.score}/3)${S.submitted?', Speaking task submitted':''}`,`تمرین (${S.quiz.score} از ۳)${S.submitted?'، تکلیف گفتاری ارسال شد':''}`)}</small></span></div>
+  <div class="check on"><span class="box">${ic('check')}</span><span><b>Demonstrated skills</b><small>Using "to be" for introductions</small></span></div>
+  <div class="check"><span class="box"></span><span><b>Items to revisit</b><small>"like + -ing", prepositions of time</small></span></div>
+  <div class="flexb"><button class="btn" style="flex:1" onclick="toast('Unit 2 unlocks when your teacher confirms Unit 1')">Next Unit</button><button class="btn ghost" style="flex:1" onclick="root('mycourse')">Course Overview</button></div>`}),
+
+class:()=>({title:'Class Details',nav:'enrolled',tab:'mycourse',back:true,body:`
+  ${row('msg','Topic','Daily conversations',"")}
+  ${row('target','Learning goal','Practise speaking and build confidence',"")}
+  ${row('cal','Scheduled time','Thu, 19:00 (Tehran) · 60 minutes',"")}
+  ${row('file','Preparation','Read the short text and note 2–3 ideas',"go('prep')")}
+  <button class="btn" onclick="openBBB()">Join Class ${ic('chev')}</button>
+  <div class="flexb"><button class="btn ghost sm" style="flex:1" onclick="go('trouble')">${ic('tool')} Having trouble?</button><button class="btn ghost sm" style="flex:1" onclick="go('recording')">${ic('play')} Missed class?</button></div>`}),
+
+prep:()=>({title:'Preparation & Check',nav:'enrolled',tab:'mycourse',back:true,body:`
+  ${row('file','Preparation task','Read: "A day in Tehran" (2 min) and note ideas',"toast('Reading opens here')")}
+  ${row('head','Audio / device check','Microphone, speakers, connection',"toast('✓ Microphone and speakers OK')")}
+  <div class="note info">${ic('bulb')}<span>Use headphones and a stable connection for the best class.</span></div>
+  <button class="btn" onclick="back()">Back to Class Details</button>`}),
+
+trouble:()=>({title:'Quick Troubleshooting',nav:'enrolled',tab:'mycourse',back:true,body:`
+  ${['Check your internet connection (use a stable network)','Allow the classroom pop-up or new tab','Check your microphone/speakers and refresh the page'].map(t=>`<div class="check on"><span class="box">${ic('check')}</span><span>${t}</span></div>`).join('')}
+  <button class="btn" onclick="openBBB()">Retry Class</button>
+  <button class="btn ghost" onclick="go('help')">Contact Support</button>
+  <button class="btn ghost" onclick="go('recording')">Use Catch-up Route</button>`}),
+
+recording:()=>({title:'Catch-up',nav:'enrolled',tab:'mycourse',back:true,body:`
+  <div class="card c-blue center" style="cursor:pointer" onclick="toast('▶ Class recording would play here')"><div style="color:var(--brand)">${ic('play','style="width:52px;height:52px"')}</div><h3>Class recording</h3><p>Daily conversations · 58 min</p></div>
+  <div class="note">${ic('clock')}<span>Recordings may appear a few hours after class.</span></div>
+  <p class="sect">Notes / transcript</p>
+  ${row('file','Class notes','Key points from the class',"toast('Notes open here')")}
+  ${row('file','Transcript','Spoken text',"toast('Transcript opens here')")}
+  <p class="sect">Catch-up task</p>
+  ${row('check','Practise key language','A short task from the class',"go('quiz')")}`}),
+
+progress:()=>({title:'Progress',nav:'enrolled',tab:'progress',body:`
+  <p class="sect">Participation</p>
+  <div class="stat"><div><b>${S.quiz.done?(S.submitted?5:4):3}/12</b><span>Tasks done</span></div><div><b>0/1</b><span>Classes</span></div><div><b>3</b><span>Videos</span></div></div>
+  <p class="sect">Learning evidence (assessed)</p>
+  ${[['mic','Speaking',S.submitted?'1 task · awaiting feedback':'No evidence yet',S.submitted?20:0],['pen','Writing','1 task · feedback given',45],['head','Listening','2 tasks assessed',35],['book','Reading','1 task assessed',25]].map(([i,t,s,w])=>
+    `<button class="row" onclick="go('feedback')" style="display:block"><div style="display:flex;gap:12px;align-items:center"><span class="ic">${ic(i)}</span><span class="grow"><b>${t}</b><small>${s}</small></span><span class="chev">${ic('chev')}</span></div><div class="bar"><i style="width:${w}%"></i></div></button>`).join('')}
+  <div class="note">${ic('help')}<span><b>Participation ≠ mastery.</b> Skills grow from assessed work, not from time spent watching.</span></div>
+  <p class="sect">History</p>
+  ${row('file','Submission history','Original → feedback → revised',"go('feedback')")}`}),
+
+help:()=>({title:'Help',nav:S.enrolled?'enrolled':'guest',tab:'help',back:S.hist.length>0&&!['home','welcome'].includes(S.hist.at(-1)),body:`
+  <div class="center" style="color:var(--brand);margin:6px 0">${ic('head','style="width:44px;height:44px"')}</div>
+  <div class="tabs"><button class="${S.helpType!=='tech'?'on':''}" onclick="S.helpType='learn';render()">Learning question</button><button class="${S.helpType==='tech'?'on':''}" onclick="S.helpType='tech';render()">Technical issue</button></div>
+  ${S.helpType==='tech'?`
+   <details><summary>I can't hear the teacher in class</summary><div>Check that the browser has microphone/speaker permission, then refresh the class tab.</div></details>
+   <details><summary>I didn't get the SMS code</summary><div>Wait 60 seconds and tap "Resend code". Check that your number is correct.</div></details>
+   <details><summary>The class page won't open</summary><div>Allow pop-ups for this app, or copy the class link into Chrome.</div></details>
+   <label class="l">Still stuck? Send a request</label>
+   <select class="field"><option>Category: Live class</option><option>Sign-in</option><option>Recording</option><option>Other</option></select>
+   <textarea class="field" rows="3" placeholder="Describe the issue…"></textarea>
+   <button class="btn" onclick="toast('Ticket #1042 created · we\\'ll reply in Notifications')">Send Request</button>`:`
+   ${S.enrolled?`<div class="card c-brand" style="padding:10px 14px;font-size:13.5px">${ic('link','style="width:16px;vertical-align:-3px"')} ${L('Context attached:','موضوع پیوست شد:')} <b>${trS(C().name)} › ${L('Unit 1','درس ۱')}</b></div>`:''}
+   <details><summary>How do live classes work?</summary><div>Each week you join one live class on BigBlueButton from Class Details. Recordings are added afterwards.</div></details>
+   <details><summary>How long does feedback take?</summary><div>Usually within 48 hours. You can keep working while you wait.</div></details>
+   <label class="l">Ask a question</label>
+   <textarea class="field" rows="3" placeholder="Write your question…"></textarea>
+   <button class="btn" onclick="toast('Question sent · your teacher will reply')">Ask a Question</button>`}
+  ${S.enrolled?`<button class="btn ghost" onclick="root('home');go('unit')">${ic('back')} Return to task</button>`:''}`}),
+
+account:()=>({title:'Account',nav:'enrolled',tab:'account',body:`
+  ${langChip()}
+  <div class="center" style="margin:6px 0 14px"><div class="logo" style="border-radius:50%;background:var(--brand-l);color:var(--brand)">${ic('user')}</div>
+  <h3 style="margin-top:8px">Reza Ahmadi</h3><p class="muted" style="font-size:13px">${S.phone||'0912 345 6789'}</p></div>
+  ${row('target','Profile & goals','Everyday communication',"toast('Profile opens here')")}
+  ${row('layers','My enrolments & access','1 active course',"go('mycourse')")}
+  ${row('bell','Notification preferences','SMS + in-app',"toast('Notification settings open here')")}
+  ${row('lock','Sign-in & recovery','Phone number',"toast('Sign-in settings open here')")}
+  ${row('shield','Privacy & recording info','How recordings are used',"toast('Privacy info opens here')")}
+  <button class="btn ghost" style="color:var(--red)" onclick="resetDemo();toast('Signed out')">${ic('out')} Sign out</button>`}),
+
+resources:()=>({title:'Resources',nav:'enrolled',tab:'mycourse',back:true,body:`
+  ${row('file','Course notes','Unit 1 summary',"toast('Notes open here')")}
+  ${row('book','Vocabulary review','24 words',"toast('Vocabulary opens here')")}
+  ${row('play','Relevant public lessons','Hand-picked videos',"toast('Lesson list opens here')")}
+  <p class="sect">External &amp; optional</p>
+  ${row('ext','Telegram channel','Community updates',"toast('Opens outside the app')")}
+  ${row('ext','Instagram','Daily vocabulary posts',"toast('Opens outside the app')")}
+  <div class="note info">${ic('help')}<span>These links are optional. All core course work stays inside the app.</span></div>`})
+};
+
+/* ---------- actions ---------- */
+function verify(){ const v=[...document.querySelectorAll('.otp input')].map(i=>i.value).join('');
+  if(v.length<4){toast('Enter the 4-digit code');return}
+  if(S.pending){go('confirm')} else if(S.enrolled){root('home')} else {S.enrolled=true;S.course='everyday';root('home');toast('Welcome back! (demo: enrolled in Everyday English)')} }
+function nextQ(){ if(S.quiz.i<QUIZ.length-1){S.quiz.i++;S.quiz.pick=null;S.quiz.checked=false}else S.quiz.done=true; render(); }
+function toggleRec(){ if(S.rec.state==='rec'){clearInterval(timer);S.rec.state=S.rec.sec<2?'idle':'done';if(S.rec.sec<2){S.rec.sec=0;toast('Too short, try again')}render();return}
+  S.rec.state='rec';S.rec.sec=0;render(); timer=setInterval(()=>{S.rec.sec++; if(S.rec.sec>=60){toggleRec();return} if(cur==='speak')render(); else clearInterval(timer)},1000); }
+function openBBB(){ document.getElementById('modalHost').innerHTML=`<div class="modal" onclick="if(event.target===this)this.remove()"><div class="sheet">
+  <div style="color:var(--brand);margin-bottom:8px">${ic('ext','style="width:36px;height:36px"')}</div>
+  <h3>External classroom: BigBlueButton</h3><p class="muted">The class opens in a new tab. When it ends, close that tab and come back here. You'll return to Unit 1.</p>
+  <button class="btn" onclick="this.closest('.modal').remove();toast('Opening BigBlueButton…')">Open BigBlueButton ${ic('ext')}</button>
+  <button class="btn ghost" onclick="this.closest('.modal').remove()">Cancel</button></div></div>`; applyLang(document.getElementById('modalHost')); }
+
+/* ---------- render ---------- */
+const NAVS={
+ guest:[['explore','search','Explore',"root('catalogue')"],['level','chart','Find My Level',"root('level')"],['help','help','Help',"root('help')"],['signin','user','Sign In',"root('signin')"]],
+ enrolled:[['home','home','Home',"root('home')"],['mycourse','book','My Course',"root('mycourse')"],['progress','chart','Progress',"root('progress')"],['help','help','Help',"root('help')"],['account','user','Account',"root('account')"]]
+};
+function render(){
+  const s=SCREENS[cur](); const app=document.getElementById('app');
+  app.innerHTML=`${s.noTop?'':`<div class="top">${s.back?`<button class="iconbtn" onclick="back()" aria-label="Back">${ic('back')}</button>`:''}<h2>${s.title}</h2></div>`}
+   <div class="scroll">${s.body}</div>
+   ${s.nav?`<nav class="nav">${NAVS[s.nav].map(([k,i,l,on])=>`<button class="${s.tab===k?'on':''}" onclick="${on}">${ic(i)}${l}</button>`).join('')}</nav>`:''}
+   <div id="modalHost"></div><div class="toast" id="toast"></div>`;
+  applyLang(app);
+  document.querySelectorAll('.side a[data-s]').forEach(a=>a.classList.toggle('on',a.dataset.s===cur));
+}
+const MAP=[
+ ['1 · Guest',[['welcome','Welcome'],['catalogue','Course Catalogue'],['course','Course Details'],['level','Find My Level'],['recommend','Recommendation'],['signin','Sign In (SMS code)']]],
+ ['2 · Enrolment',[['confirm','Confirm Enrolment'],['orient','Orientation']]],
+ ['3 · Enrolled',[['home','Home'],['week','Weekly Plan'],['mycourse','My Course'],['progress','Progress'],['help','Help'],['account','Account']]],
+ ['4 · Learning loop',[['unit','Unit Overview'],['prep2','Prepare'],['quiz','Exercise'],['speak','Speaking Task'],['feedback','Teacher Feedback'],['summary','Unit Summary']]],
+ ['5 · Live class',[['class','Class Details'],['trouble','Troubleshooting'],['recording','Catch-up / Recording']]]
+];
+document.getElementById('map').innerHTML=MAP.map(([h,l])=>`<h3>${h}</h3>`+l.map(([k,t])=>`<a data-s="${k}" onclick="jump('${k}','${h}')">${t}</a>`).join('')).join('');
+function jump(k,h){ const enr=!h.startsWith('1'); if(enr&&!S.enrolled){S.enrolled=true;S.course=S.course||'everyday'} if(k==='confirm'){S.enrolled=false;S.pending=S.pending||'everyday'} if(h.startsWith('1')&&k!=='course')S.enrolled=false; S.hist=[]; if(k==='recommend'&&S.goal===null)S.goal=0; cur=k; render(); }
+Object.assign(FA,{'Write your question…':'سؤال خود را بنویسید…','Back to Class Details':'بازگشت به جزئیات کلاس','Describe the issue…':'مشکل را توضیح دهید…'});
+setLang(LANG);
+</script>
+</body>
+</html>

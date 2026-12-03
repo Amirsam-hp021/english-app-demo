@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher Panel Prototype</title>
+<style>
+:root{
+  --brand:#0e8a78; --brand-d:#0a6e60; --brand-l:#e3f4f1; --navy:#16264a;
+  --bg:#eef2f6; --surface:#ffffff; --surface-2:#f5f8fa; --line:#dde4ea;
+  --text:#16264a; --muted:#5d6b80; --warn:#c98a00; --warn-l:#fff6dc; --red:#d6455d; --red-l:#fdecef;
+  --blue-l:#e6f0fd; --purple-l:#f0ebfb; --green-l:#e5f5ec; --side:#16264a; --side-t:#c9d3e6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --brand:#2bb39f; --brand-d:#5fd0bf; --brand-l:#123a36; --navy:#e7edf5;
+    --bg:#0c1220; --surface:#141c2e; --surface-2:#1b2539; --line:#2a3550;
+    --text:#e7edf5; --muted:#9aa7bd; --warn:#e0b040; --warn-l:#3a321a; --red-l:#3a1c24;
+    --blue-l:#17284a; --purple-l:#2a2245; --green-l:#163527; --side:#0a101c; --side-t:#9aa7bd;
+  }
+}
+:root[data-theme="dark"]{
+  --brand:#2bb39f; --brand-d:#5fd0bf; --brand-l:#123a36; --navy:#e7edf5;
+  --bg:#0c1220; --surface:#141c2e; --surface-2:#1b2539; --line:#2a3550;
+  --text:#e7edf5; --muted:#9aa7bd; --warn:#e0b040; --warn-l:#3a321a; --red-l:#3a1c24;
+  --blue-l:#17284a; --purple-l:#2a2245; --green-l:#163527; --side:#0a101c; --side-t:#9aa7bd;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+[dir="rtl"] body{font-family:Vazirmatn,"SF Arabic","Segoe UI",Tahoma,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--text)}
+.wrap{display:flex;min-height:100vh}
+aside{width:232px;background:var(--side);color:var(--side-t);padding:20px 12px;flex-shrink:0;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;color:#fff;font-weight:700;padding:0 8px 18px}
+.brand .lg{width:36px;height:36px;border-radius:10px;background:var(--brand);display:grid;place-items:center}
+aside .nb{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;color:var(--side-t);text-align:start;width:100%}
+aside .nb:hover{background:rgba(255,255,255,.06)}
+aside .nb.on{background:rgba(255,255,255,.12);color:#fff;font-weight:600}
+aside .nb .cnt{margin-inline-start:auto;background:var(--brand);color:#fff;border-radius:99px;font-size:11px;padding:1px 8px}
+aside .foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px}
+main{flex:1;min-width:0;padding:24px 28px 40px}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.head h1{font-size:22px;flex:1}
+.who{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.av{width:34px;height:34px;border-radius:50%;background:var(--brand-l);color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0}
+svg.i{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+[dir="rtl"] svg.flip{transform:scaleX(-1)}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)} .g2{grid-template-columns:1.25fr 1fr} .g3{grid-template-columns:repeat(3,1fr)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h2{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.panel h2 .sp{flex:1}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:start;cursor:pointer}
+.tile:hover{border-color:var(--brand)}
+.tile .k{font-size:28px;font-weight:700;line-height:1.1;margin:6px 0 2px}
+.tile .l{font-size:13px;color:var(--muted)}
+.tile .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 16px;border-radius:10px;background:var(--brand);color:#fff;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--brand-d)}
+.btn.ghost{background:var(--surface);color:var(--text);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--brand)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.wide{width:100%}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--muted);font-weight:600;text-align:start;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--surface-2)}
+.tbl{overflow-x:auto}
+.pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;font-weight:600;white-space:nowrap}
+.p-new{background:var(--blue-l);color:#2b62c4} .p-rev{background:var(--purple-l);color:#6b4fc8} .p-done{background:var(--green-l);color:#1f8a4c} .p-late{background:var(--red-l);color:var(--red)} .p-warn{background:var(--warn-l);color:var(--warn)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);font-size:13px;background:var(--surface)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.field{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);margin-top:5px}
+.field:focus{outline:none;border-color:var(--brand)}
+label.l{font-size:13px;font-weight:600;display:block;margin-top:12px}
+.list .it{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);width:100%;text-align:start}
+.list .it:last-child{border-bottom:0}
+.list .it .g{flex:1;min-width:0}
+.list .it small{display:block;color:var(--muted);font-size:12.5px}
+.muted{color:var(--muted)}
+.bar{height:7px;border-radius:9px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line);min-width:80px}
+.bar i{display:block;height:100%;background:var(--brand)}
+.player{display:flex;align-items:center;gap:12px;background:var(--surface-2);border-radius:12px;padding:12px}
+.pbtn{width:42px;height:42px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;flex-shrink:0}
+.wave{display:flex;gap:2px;align-items:center;flex:1;height:36px;direction:ltr}
+.wave i{width:3px;border-radius:2px;background:var(--line);flex:1}
+.wave i.on{background:var(--brand)}
+.rub{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;align-items:center;margin-top:4px}
+.rub .chips .chip{padding:4px 10px;font-size:12.5px}
+.quote{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.7}
+.quote mark{background:var(--warn-l);color:inherit;border-bottom:2px solid var(--warn);padding:0 2px;cursor:pointer;border-radius:3px}
+.dec{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.dec button{border:1.5px solid var(--line);border-radius:12px;padding:10px;text-align:start}
+.dec button.on{border-color:var(--brand);background:var(--brand-l)}
+.dec small{display:block;color:var(--muted);font-size:12px}
+.unit{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.unit .uh{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface-2);width:100%;text-align:start;font-weight:600}
+.unit .ub{padding:4px 14px 12px}
+.task{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.tic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex-shrink:0}
+.msg{max-width:80%;padding:10px 12px;border-radius:12px;margin:6px 0;font-size:14px}
+.msg.s{background:var(--surface-2)}
+.msg.t{background:var(--brand-l);margin-inline-start:auto}
+.modal{position:fixed;inset:0;background:rgba(10,18,32,.5);display:grid;place-items:center;z-index:10;padding:16px}
+.dlg{background:var(--surface);border-radius:16px;padding:20px;width:100%;max-width:440px;max-height:90vh;overflow:auto}
+.dlg h3{font-size:17px;margin-bottom:4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,10px);background:var(--navy);color:var(--surface);padding:11px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:20;font-size:14px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.note{display:flex;gap:10px;padding:10px 12px;border-radius:10px;background:var(--blue-l);font-size:13px;margin-top:10px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13.5px;margin-bottom:8px}
+.mt{margin-top:12px}
+.hide-sm{}
+@media (max-width:900px){
+  .wrap{flex-direction:column}
+  aside{width:100%;height:auto;position:static;flex-direction:row;overflow-x:auto;padding:10px 12px;gap:4px}
+  .brand{padding:0 8px 0 0}
+  .brand span,aside .foot{display:none}
+  aside .nb{width:auto;white-space:nowrap}
+  aside .nb .cnt{margin-inline-start:6px}
+  main{padding:16px}
+  .g4{grid-template-columns:1fr 1fr} .g2,.g3{grid-template-columns:1fr}
+  .hide-sm{display:none}
+  .rub{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside id="side"></aside>
+  <main id="main"></main>
+</div>
+<div id="modal"></div>
+<div class="toast" id="toast"></div>
+<script>
+let LANG='en'; try{LANG=location.hash==='#fa'?'fa':(localStorage.getItem('el-lang')||'en')}catch(e){}
+const L=(en,fa)=>LANG==='fa'?fa:en;
+const faD=s=>s.replace(/(?<![A-Za-z\d])\d+/g,d=>d.replace(/\d/g,c=>'۰۱۲۳۴۵۶۷۸۹'[c]));
+
+const P={
+ home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+ inbox:'<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ book:'<path d="M2 5c3-1.5 7-1.5 10 1 3-2.5 7-2.5 10-1v14c-3-1.5-7-1.5-10 1-3-2.5-7-2.5-10-1z"/><path d="M12 6v14"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.5-5 6.5-5s5.7 1.5 6.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.3 4.5 4"/>',
+ msg:'<path d="M4 5h16v11H9l-5 4z"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ pen:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/>',
+ play:'<path d="M8 5l11 7-11 7z"/>',
+ stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',
+ video:'<rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+ file:'<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/>',
+ alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',
+ chev:'<path d="M9 5l7 7-7 7"/>',
+ upload:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+ ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+ moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',
+ phone:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/>',
+ head:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+ grad:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>'
+};
+const ic=(n,s='')=>`<svg class="i${['chev','back'].includes(n)?' flip':''}" viewBox="0 0 24 24" ${s}>${P[n]||''}</svg>`;
+
+/* ---------- data ---------- */
+const N=(en,fa)=>({en,fa}); const t=o=>o?(LANG==='fa'?o.fa:o.en):'';
+const STUDENTS=[
+ {id:1,n:N('Reza Ahmadi','رضا احمدی'),c:'everyday',p:35,last:N('Today','امروز'),risk:false,att:'1/1'},
+ {id:2,n:N('Sara Mohammadi','سارا محمدی'),c:'everyday',p:52,last:N('Today','امروز'),risk:false,att:'1/1'},
+ {id:3,n:N('Ali Rezaei','علی رضایی'),c:'everyday',p:8,last:N('9 days ago','۹ روز پیش'),risk:true,att:'0/1'},
+ {id:4,n:N('Maryam Hosseini','مریم حسینی'),c:'ielts',p:64,last:N('Yesterday','دیروز'),risk:false,att:'5/6'},
+ {id:5,n:N('Hamed Jafari','حامد جعفری'),c:'work',p:41,last:N('2 days ago','۲ روز پیش'),risk:false,att:'3/4'},
+ {id:6,n:N('Zahra Moradi','زهرا مرادی'),c:'everyday',p:15,last:N('6 days ago','۶ روز پیش'),risk:true,att:'0/1'},
+ {id:7,n:N('Mohammad Sadeghi','محمد صادقی'),c:'ielts',p:71,last:N('Today','امروز'),risk:false,att:'6/6'},
+ {id:8,n:N('Narges Karimi','نرگس کریمی'),c:'travel',p:88,last:N('Yesterday','دیروز'),risk:false,att:'3/3'}
+];
+const COURSE={everyday:N('Everyday English','انگلیسی روزمره'),ielts:N('IELTS Preparation','آمادگی آیلتس'),work:N('English for Work','انگلیسی برای کار'),travel:N('English for Travel','انگلیسی برای سفر')};
+const TYPES={speaking:{n:N('Speaking','گفتاری'),i:'mic',c:'var(--purple-l)'},writing:{n:N('Writing','نوشتاری'),i:'pen',c:'var(--blue-l)'},video:{n:N('Video','ویدیو'),i:'video',c:'var(--green-l)'},exercise:{n:N('Exercise','تمرین تستی'),i:'list',c:'var(--warn-l)'},reading:{n:N('Reading','خواندن'),i:'book',c:'var(--brand-l)'}};
+let SUBS=[
+ {id:101,s:1,type:'speaking',task:N('Introduce yourself','معرفی خود'),unit:1,when:N('2 h ago','۲ ساعت پیش'),st:'new',dur:'0:48',
+  text:'Hello, my name is Reza. I am from Isfahan. I am work in a bank and I like play football in weekend.'},
+ {id:102,s:2,type:'writing',task:N('A short introduction','یک معرفی کوتاه'),unit:1,when:N('5 h ago','۵ ساعت پیش'),st:'rev',
+  text:'Hi! I am Sara. I live in Tehran with my family. I study architecture at university and I really like drawing and coffee.'},
+ {id:103,s:4,type:'writing',task:N('Task 2: Technology essay','تسک ۲: مقالهٔ فناوری'),unit:6,when:N('Yesterday','دیروز'),st:'late',
+  text:'Nowadays technology has changed the way people communicate. Some people believe that it made relationships weaker, while others think...'},
+ {id:104,s:7,type:'speaking',task:N('Part 2: Describe a place','پارت ۲: توصیف یک مکان'),unit:7,when:N('Yesterday','دیروز'),st:'new',dur:'1:55'},
+ {id:105,s:5,type:'writing',task:N('Email: Rescheduling a meeting','ایمیل: تغییر زمان جلسه'),unit:3,when:N('2 days ago','۲ روز پیش'),st:'new',
+  text:'Dear Mr. Smith, I am writing to ask if we can change our meeting to next Monday because...'},
+ {id:106,s:8,type:'speaking',task:N('Role-play: At the hotel','نقش‌آفرینی: در هتل'),unit:3,when:N('3 days ago','۳ روز پیش'),st:'done',dur:'1:10'},
+ {id:107,s:6,type:'speaking',task:N('Introduce yourself','معرفی خود'),unit:1,when:N('3 days ago','۳ روز پیش'),st:'new',dur:'0:35'}
+];
+let CLASSES=[
+ {id:1,c:'everyday',unit:1,topic:N('Daily conversations','گفت‌وگوهای روزمره'),day:N('Thu','پنجشنبه'),date:'1405/09/13',time:'19:00',dur:60,reg:18,up:true},
+ {id:2,c:'ielts',unit:7,topic:N('Speaking Part 2 strategies','استراتژی‌های اسپیکینگ پارت ۲'),day:N('Sun','یکشنبه'),date:'1405/09/16',time:'18:00',dur:90,reg:12,up:true},
+ {id:3,c:'everyday',unit:0,topic:N('Welcome session','جلسهٔ خوش‌آمد'),day:N('Thu','پنجشنبه'),date:'1405/09/06',time:'19:00',dur:60,reg:18,att:14,rec:false,up:false},
+ {id:4,c:'ielts',unit:6,topic:N('Task 2 essay structure','ساختار مقالهٔ تسک ۲'),day:N('Wed','چهارشنبه'),date:'1405/09/05',time:'18:00',dur:90,reg:12,att:11,rec:true,up:false}
+];
+const UNITS=[
+ {n:N('Introducing yourself','معرفی خود'),pub:true,tasks:[['video',N('Model: Ali introduces himself','نمونه: علی خودش را معرفی می‌کند')],['reading',N('Key phrases + transcript','عبارت‌های کلیدی + متن')],['exercise',N('Practice: to be','تمرین: فعل to be')],['speaking',N('Introduce yourself (30–60 s)','خودت را معرفی کن (۳۰ تا ۶۰ ثانیه)')],['writing',N('A short introduction','یک معرفی کوتاه')]]},
+ {n:N('Daily routines','کارهای روزانه'),pub:true,tasks:[['video',N('Model: A day in Tehran','نمونه: یک روز در تهران')],['exercise',N('Present simple','حال ساده')],['speaking',N('Describe your morning','صبحت را توصیف کن')]]},
+ {n:N('Food & shopping','غذا و خرید'),pub:false,tasks:[['video',N('At the bazaar','در بازار')],['exercise',N('Countable / uncountable','قابل‌شمارش / غیرقابل‌شمارش')]]},
+ {n:N('Getting around','رفت‌وآمد در شهر'),pub:false,tasks:[]}
+];
+let QS=[
+ {id:1,s:2,ctx:N('Everyday English › Unit 1 › Writing','انگلیسی روزمره › درس ۱ › نوشتاری'),q:'Should I write "I live in Tehran" or "I am living in Tehran"? Both are correct?',when:N('1 h ago','۱ ساعت پیش'),open:true},
+ {id:2,s:3,ctx:N('Everyday English › Unit 1','انگلیسی روزمره › درس ۱'),q:'I could not join the class on Thursday. Is there a recording?',when:N('Yesterday','دیروز'),open:true},
+ {id:3,s:4,ctx:N('IELTS Preparation › Unit 6 › Task 2','آمادگی آیلتس › درس ۶ › تسک ۲'),q:'How many words should the conclusion be?',when:N('2 days ago','۲ روز پیش'),open:true},
+ {id:4,s:8,ctx:N('English for Travel › Unit 3','انگلیسی برای سفر › درس ۳'),q:'Thank you for the feedback! What is the difference between "check in" and "check into"?',when:N('3 days ago','۳ روز پیش'),open:false,reply:'Good question! "Check in" has no object (I checked in at 3 pm). "Check into" is followed by the place (I checked into the hotel).'}
+];
+const ST=s=>STUDENTS.find(x=>x.id===s);
+const initials=s=>t(ST(s).n).split(' ').map(w=>w[0]).join('').slice(0,2);
+
+/* ---------- state ---------- */
+let V='dash', SEL=null, F='all', R={}, playing=false, pt=0, ptimer=null, recN=false, recSec=0, rtimer=null, QSEL=1;
+
+function toast(m){const e=document.getElementById('toast'); e.textContent=LANG==='fa'?faD(m):m; e.classList.add('show'); clearTimeout(e._h); e._h=setTimeout(()=>e.classList.remove('show'),2300)}
+function go(v,sel){V=v; if(sel!==undefined)SEL=sel; stopAll(); pt=0; render(); window.scrollTo(0,0)}
+function stopAll(){clearInterval(ptimer);clearInterval(rtimer);playing=false;recN=false}
+const pill=st=>({new:`<span class="pill p-new">${L('New','جدید')}</span>`,rev:`<span class="pill p-rev">${L('Revised','اصلاح‌شده')}</span>`,late:`<span class="pill p-late">${L('Over 48 h','بیش از ۴۸ ساعت')}</span>`,done:`<span class="pill p-done">${L('Sent','ارسال شد')}</span>`})[st];
+const pending=()=>SUBS.filter(s=>s.st!=='done').length;
+
+/* ---------- views ---------- */
+const VIEWS={
+dash:()=>`
+ <div class="head"><h1>${L('Good evening, Ms. Karimi','عصر بخیر، خانم کریمی')}</h1>${who()}</div>
+ <div class="grid g4">
+  ${tile('inbox','var(--purple-l)',pending(),L('Submissions to review','تکلیف در انتظار بررسی'),"go('queue')")}
+  ${tile('cal','var(--warn-l)','19:00',L('Next class · Thu','کلاس بعدی · پنجشنبه'),"go('classes')")}
+  ${tile('msg','var(--blue-l)',QS.filter(q=>q.open).length,L('Unanswered questions','سؤال بی‌پاسخ'),"go('questions')")}
+  ${tile('alert','var(--red-l)',STUDENTS.filter(s=>s.risk).length,L('Students at risk','زبان‌آموز در خطر عقب‌ماندن'),"go('students')")}
+ </div>
+ <div class="grid g2 mt">
+  <div class="panel"><h2>${ic('inbox')}<span class="sp">${L('Waiting for feedback','در انتظار بازخورد')}</span><button class="btn ghost sm" onclick="go('queue')">${L('View all','همه')}</button></h2>
+   <div class="list">${SUBS.filter(s=>s.st!=='done').slice(0,4).map(s=>`<button class="it" onclick="go('review',${s.id})"><span class="av">${initials(s.s)}</span><span class="g"><b>${t(ST(s.s).n)}</b><small>${t(TYPES[s.type].n)} · ${t(s.task)} · ${t(s.when)}</small></span>${pill(s.st)}</button>`).join('')}</div></div>
+  <div class="panel"><h2>${ic('cal')}<span class="sp">${L('This week','این هفته')}</span></h2>
+   <div class="list">${CLASSES.filter(c=>c.up).map(c=>`<button class="it" onclick="go('classes')"><span class="av" style="border-radius:10px;background:var(--warn-l);color:var(--warn)">${ic('video')}</span><span class="g"><b>${t(c.topic)}</b><small>${t(COURSE[c.c])} · ${t(c.day)} ${c.time} · ${c.reg} ${L('students','نفر')}</small></span></button>`).join('')}</div>
+   <div class="note">${ic('alert')}<span>${L('Class "Welcome session" has no recording yet.','کلاس «جلسهٔ خوش‌آمد» هنوز فیلم ندارد.')} <a href="#" onclick="go('classes');return false" style="color:var(--brand);font-weight:600">${L('Upload','بارگذاری')}</a></span></div></div>
+ </div>`,
+
+queue:()=>{const list=SUBS.filter(s=>F==='all'||(F==='rev'?s.st==='rev':F==='done'?s.st==='done':s.type===F&&s.st!=='done'));
+ return `<div class="head"><h1>${L('Feedback queue','صف بازخورد')}</h1>${who()}</div>
+ <div class="panel">
+  <div class="chips" style="margin-bottom:10px">${[['all',L('All','همه')],['speaking',L('Speaking','گفتاری')],['writing',L('Writing','نوشتاری')],['rev',L('Revised attempts','نسخه‌های اصلاح‌شده')],['done',L('Sent','ارسال‌شده')]].map(([k,l])=>`<button class="chip ${F===k?'on':''}" onclick="F='${k}';render()">${l}</button>`).join('')}</div>
+  <div class="tbl"><table><thead><tr><th>${L('Student','زبان‌آموز')}</th><th>${L('Task','تکلیف')}</th><th class="hide-sm">${L('Course','دوره')}</th><th class="hide-sm">${L('Submitted','ارسال')}</th><th>${L('Status','وضعیت')}</th></tr></thead>
+  <tbody>${list.map(s=>`<tr class="click" onclick="go('review',${s.id})"><td><div style="display:flex;gap:10px;align-items:center"><span class="av">${initials(s.s)}</span><b>${t(ST(s.s).n)}</b></div></td>
+   <td><div style="display:flex;gap:8px;align-items:center"><span class="tic" style="background:${TYPES[s.type].c}">${ic(TYPES[s.type].i)}</span><span>${t(s.task)}<br><small class="muted">${L('Unit','درس')} ${s.unit}</small></span></div></td>
+   <td class="hide-sm">${t(COURSE[ST(s.s).c])}</td><td class="hide-sm muted">${t(s.when)}</td><td>${pill(s.st)}</td></tr>`).join('')||`<tr><td colspan="5" class="muted">${L('Nothing here. Well done!','موردی نیست. آفرین!')}</td></tr>`}</tbody></table></div>
+  <div class="note">${ic('alert')}<span>${L('Target: reply within 48 hours. Students are told "Feedback takes time", so they keep working while they wait.','هدف: پاسخ تا ۴۸ ساعت. به زبان‌آموز گفته می‌شود بازخورد زمان می‌برد تا در این مدت ادامه دهد.')}</span></div>
+ </div>`},
+
+review:()=>{const s=SUBS.find(x=>x.id===SEL)||SUBS[0]; const st=ST(s.s); R[s.id]=R[s.id]||{}; const r=R[s.id];
+ const crit=s.type==='speaking'?[L('Fluency','روانی'),L('Accuracy','دقت دستوری'),L('Vocabulary','واژگان'),L('Pronunciation','تلفظ')]:[L('Task achievement','انجام تکلیف'),L('Accuracy','دقت دستوری'),L('Vocabulary','واژگان'),L('Organisation','انسجام')];
+ const lv=[L('Needs work','نیاز به کار'),L('Developing','در حال پیشرفت'),L('Secure','تسلط')];
+ const sample=s.id===101;
+ return `<button class="back" onclick="go('queue')">${ic('back')} ${L('Back to queue','بازگشت به صف')}</button>
+ <div class="head"><h1>${t(s.task)}</h1>${pill(s.st)}</div>
+ <div class="grid g2">
+  <div>
+   <div class="panel"><div style="display:flex;gap:12px;align-items:center"><span class="av" style="width:44px;height:44px">${initials(s.s)}</span><div style="flex:1"><b>${t(st.n)}</b><br><small class="muted">${t(COURSE[st.c])} · ${L('Unit','درس')} ${s.unit} · ${t(TYPES[s.type].n)} · ${t(s.when)}</small></div><button class="btn ghost sm" onclick="go('students')">${L('Profile','پروفایل')}</button></div></div>
+   <div class="panel mt"><h2>${ic('file')} ${L('Task prompt','صورت تکلیف')}</h2><p class="muted" lang="en" dir="ltr" style="text-align:left">${s.type==='speaking'?'Speak for 30–60 seconds. Say your name, where you\'re from, what you do, and one hobby.':'Write 3–5 sentences to introduce yourself.'}</p></div>
+   ${s.type==='speaking'?`<div class="panel mt"><h2>${ic('head')} ${L('Student recording','صدای زبان‌آموز')}</h2>
+    <div class="player"><button class="pbtn" onclick="togglePlay()">${playing?ic('stop'):ic('play')}</button>
+    <div class="wave">${Array.from({length:48},(_,i)=>`<i class="${i<pt?'on':''}" style="height:${6+Math.abs(Math.sin(i*1.3)*Math.cos(i*.4))*30}px"></i>`).join('')}</div><span class="muted" style="direction:ltr">${s.dur}</span></div>
+    ${s.text?`<p class="muted mt" style="font-size:12.5px">${L('Auto-transcript (draft). Click a highlight to insert a correction:','متن خودکار (پیش‌نویس). روی بخش‌های رنگی بزنید تا اصلاح درج شود:')}</p>`:''}</div>`:''}
+   ${s.text?`<div class="panel mt"><h2>${ic('pen')} ${s.type==='speaking'?L('Transcript','متن گفتار'):L('Student answer','پاسخ زبان‌آموز')}</h2>
+    <div class="quote" lang="en" dir="ltr">${sample?s.text.replace('I am work','<mark onclick="ins(\'&quot;I am work&quot; → &quot;I work&quot;\')">I am work</mark>').replace('like play','<mark onclick="ins(\'&quot;like play&quot; → &quot;like playing&quot;\')">like play</mark>').replace('in weekend','<mark onclick="ins(\'&quot;in weekend&quot; → &quot;at the weekend&quot;\')">in weekend</mark>'):s.text}</div></div>`:''}
+   ${s.st==='rev'?`<div class="panel mt"><h2>${ic('list')} ${L('Attempt history','سابقهٔ ارسال')}</h2><div class="list">
+    <div class="it"><span class="g"><b>${L('Attempt 1','ارسال ۱')}</b><small>${L('Feedback sent 2 days ago','بازخورد ۲ روز پیش ارسال شد')}</small></span><span class="pill p-done">${L('Reviewed','بررسی‌شده')}</span></div>
+    <div class="it"><span class="g"><b>${L('Attempt 2 (this one)','ارسال ۲ (همین)')}</b><small>${L('Revised after feedback','اصلاح‌شده پس از بازخورد')}</small></span><span class="pill p-rev">${L('Revised','اصلاح‌شده')}</span></div></div></div>`:''}
+  </div>
+  <div class="panel" style="align-self:start">
+   <h2>${ic('check')} ${L('Your feedback','بازخورد شما')}</h2>
+   <div class="rub">${crit.map((c,ci)=>`<b style="font-size:13px">${c}</b><div class="chips">${lv.map((l,li)=>`<button class="chip ${r['c'+ci]===li?'on':''}" onclick="R[${s.id}].c${ci}=${li};render()">${l}</button>`).join('')}</div>`).join('')}</div>
+   <label class="l">✓ ${L('What went well','نقاط قوت')}</label><textarea class="field" rows="2" id="f1" oninput="R[SEL].f1=this.value">${r.f1??(sample?L('Clear structure: name → city → job → hobby. Good!','ساختار روشن: نام ← شهر ← شغل ← سرگرمی. عالی!'):'')}</textarea>
+   <label class="l">↑ ${L('What to improve','برای بهتر شدن')}</label><textarea class="field" rows="3" id="f2" lang="en" dir="ltr" oninput="R[SEL].f2=this.value" placeholder="${L('Click highlights in the answer to add corrections','برای افزودن اصلاح روی بخش‌های رنگی بزنید')}"></textarea>
+   <label class="l">→ ${L('Next step','قدم بعدی')}</label><textarea class="field" rows="2" id="f3" oninput="R[SEL].f3=this.value">${r.f3??(sample?L('Rewrite with the 3 corrections and add one more sentence about your family.','متن را با این ۳ اصلاح دوباره بنویس و یک جمله دربارهٔ خانواده‌ات اضافه کن.'):'')}</textarea>
+   <label class="l">${L('Audio note (optional)','پیام صوتی (اختیاری)')}</label>
+   <div class="player" style="margin-top:5px"><button class="pbtn" style="background:${recN?'var(--red)':'var(--brand)'}" onclick="toggleRec()">${recN?ic('stop'):ic('mic')}</button><span>${recN?L('Recording…','در حال ضبط…'):recSec?L('Audio note ready','پیام صوتی آماده است'):L('Record a short voice note','یک پیام صوتی کوتاه ضبط کنید')}</span><b style="margin-inline-start:auto;direction:ltr">0:${String(recSec).padStart(2,'0')}</b></div>
+   <label class="l">${L('Learning evidence for this unit','شواهد یادگیری برای این درس')}</label>
+   <div class="dec"><button class="${r.d===1?'on':''}" onclick="R[${s.id}].d=1;render()"><b>${L('Demonstrated','نشان داده شد')}</b><small>${L('Counts toward the next unit','برای رفتن به درس بعد حساب می‌شود')}</small></button>
+    <button class="${r.d===2?'on':''}" onclick="R[${s.id}].d=2;render()"><b>${L('Needs more practice','نیاز به تمرین بیشتر')}</b><small>${L('Assigns a targeted review','مرور هدفمند اختصاص می‌یابد')}</small></button></div>
+   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn" style="flex:1" onclick="sendFb(${s.id})">${L('Send feedback','ارسال بازخورد')}</button><button class="btn ghost" onclick="toast(L('Draft saved','پیش‌نویس ذخیره شد'))">${L('Save draft','ذخیرهٔ پیش‌نویس')}</button></div>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">${L('The student gets an SMS + in-app "Feedback Ready" card on their Home screen.','زبان‌آموز پیامک و کارت «بازخورد آماده است» در صفحهٔ خانه دریافت می‌کند.')}</p>
+  </div>
+ </div>`},
+
+classes:()=>`
+ <div class="head"><h1>${L('Live classes','کلاس‌های آنلاین')}</h1><button class="btn" onclick="newClass()">${ic('plus')} ${L('Schedule class','زمان‌بندی کلاس')}</button></div>
+ <div class="panel"><h2>${ic('cal')} ${L('Upcoming','پیش رو')}</h2><div class="tbl"><table><thead><tr><th>${L('Class','کلاس')}</th><th class="hide-sm">${L('Course','دوره')}</th><th>${L('When','زمان')}</th><th class="hide-sm">${L('Students','زبان‌آموز')}</th><th></th></tr></thead><tbody>
+  ${CLASSES.filter(c=>c.up).map(c=>`<tr><td><b>${t(c.topic)}</b><br><small class="muted">${c.unit?L('Unit','درس')+' '+c.unit:''}</small></td><td class="hide-sm">${t(COURSE[c.c])}</td><td>${t(c.day)} ${c.date}<br><small class="muted">${c.time} · ${c.dur} ${L('min','دقیقه')}</small></td><td class="hide-sm">${c.reg}</td>
+  <td style="text-align:end"><button class="btn sm" onclick="toast(L('Opening BigBlueButton as moderator…','ورود به BigBlueButton به‌عنوان مدیر کلاس…'))">${ic('ext')} ${L('Start','شروع')}</button></td></tr>`).join('')}</tbody></table></div></div>
+ <div class="panel mt"><h2>${ic('video')} ${L('Past classes','کلاس‌های گذشته')}</h2><div class="tbl"><table><thead><tr><th>${L('Class','کلاس')}</th><th>${L('Attendance','حضور')}</th><th>${L('Recording','فیلم')}</th><th></th></tr></thead><tbody>
+  ${CLASSES.filter(c=>!c.up).map(c=>`<tr><td><b>${t(c.topic)}</b><br><small class="muted">${t(COURSE[c.c])} · ${t(c.day)} ${c.date}</small></td><td>${c.att}/${c.reg}<div class="bar" style="margin-top:4px;max-width:120px"><i style="width:${c.att/c.reg*100}%"></i></div></td>
+  <td>${c.rec?`<span class="pill p-done">${L('Published','منتشر شد')}</span>`:`<span class="pill p-warn">${L('Missing','ندارد')}</span>`}</td>
+  <td style="text-align:end">${c.rec?`<button class="btn ghost sm" onclick="toast(L('Notes and catch-up task are attached','جزوه و تکلیف جبرانی پیوست است'))">${L('Catch-up pack','بستهٔ جبرانی')}</button>`:`<button class="btn sm" onclick="CLASSES.find(x=>x.id===${c.id}).rec=true;render();toast(L('Recording published. Absent students were notified','فیلم منتشر شد. به غایبان اطلاع داده شد'))">${ic('upload')} ${L('Upload recording','بارگذاری فیلم')}</button>`}</td></tr>`).join('')}</tbody></table></div>
+  <div class="note">${ic('alert')}<span>${L('When a recording is published, absent students get a catch-up route: recording → notes → short task.','با انتشار فیلم، غایبان مسیر جبرانی می‌گیرند: فیلم ← جزوه ← تکلیف کوتاه.')}</span></div></div>`,
+
+courses:()=>`
+ <div class="head"><h1>${L('Course builder','ساخت دوره')}</h1><select class="field" style="width:auto;margin:0">${Object.values(COURSE).map(c=>`<option>${t(c)}</option>`).join('')}</select></div>
+ <div class="grid g2">
+  <div class="panel"><h2>${ic('book')}<span class="sp">${L('Units','درس‌ها')}</span><button class="btn ghost sm" onclick="UNITS.push({n:N('New unit','درس جدید'),pub:false,tasks:[]});render()">${ic('plus')} ${L('Add unit','افزودن درس')}</button></h2>
+   ${UNITS.map((u,ui)=>`<div class="unit"><div class="uh"><span class="av" style="border-radius:8px;width:28px;height:28px">${ui+1}</span><span style="flex:1">${t(u.n)}</span>
+    <button class="pill ${u.pub?'p-done':'p-warn'}" onclick="UNITS[${ui}].pub=!UNITS[${ui}].pub;render()">${u.pub?L('Published','منتشرشده'):L('Draft','پیش‌نویس')}</button></div>
+    <div class="ub">${u.tasks.map(([ty,n])=>`<div class="task"><span class="tic" style="background:${TYPES[ty].c}">${ic(TYPES[ty].i)}</span><span style="flex:1">${t(n)}<br><small class="muted">${t(TYPES[ty].n)}${ty==='speaking'||ty==='writing'?' · '+L('teacher feedback','بازخورد معلم'):ty==='exercise'?' · '+L('auto-graded','تصحیح خودکار'):''}</small></span></div>`).join('')||`<p class="muted" style="padding:8px 0">${L('No tasks yet','هنوز تکلیفی نیست')}</p>`}
+    <button class="btn ghost sm mt" onclick="newTask(${ui})">${ic('plus')} ${L('Add task','افزودن تکلیف')}</button></div></div>`).join('')}
+  </div>
+  <div>
+   <div class="panel"><h2>${ic('list')} ${L('Unit structure (every unit)','ساختار هر درس')}</h2>
+    <div class="list">${[[L('Prepare','آمادگی'),L('Short model video, transcript, preparation check','ویدیوی نمونه، متن، بررسی آمادگی')],[L('Live class','کلاس آنلاین'),L('Weekly BigBlueButton session','جلسهٔ هفتگی در BigBlueButton')],[L('Practice','تمرین'),L('Objective exercises + speaking/writing tasks','تمرین‌های تستی + تکالیف گفتاری/نوشتاری')],[L('Review','مرور'),L('Recall key language, apply without the model','مرور عبارت‌ها، کاربرد بدون نمونه')]].map(([a,b],i)=>`<div class="it"><span class="av" style="border-radius:8px">${i+1}</span><span class="g"><b>${a}</b><small>${b}</small></span></div>`).join('')}</div></div>
+   <div class="panel mt"><h2>${ic('alert')} ${L('Rules from the design','قواعد طراحی')}</h2>
+    <ul style="padding-inline-start:18px;color:var(--muted);font-size:13.5px;display:grid;gap:6px">
+     <li>${L('Completion and mastery are different: only assessed tasks count as evidence.','تکمیل با تسلط فرق دارد: فقط تکالیف ارزیابی‌شده شاهد یادگیری‌اند.')}</li>
+     <li>${L('Students save drafts and resume at the last task.','زبان‌آموز پیش‌نویس ذخیره می‌کند و از آخرین تکلیف ادامه می‌دهد.')}</li>
+     <li>${L('Every detour returns to the same course, unit and task.','هر مسیر فرعی به همان دوره، درس و تکلیف برمی‌گردد.')}</li>
+     <li>${L('Social links are optional; core work stays in the app.','لینک‌های شبکهٔ اجتماعی اختیاری‌اند؛ کار اصلی داخل اپ است.')}</li></ul></div>
+  </div>
+ </div>`,
+
+students:()=>`
+ <div class="head"><h1>${L('Students','زبان‌آموزان')}</h1>${who()}</div>
+ <div class="panel"><div class="tbl"><table><thead><tr><th>${L('Student','زبان‌آموز')}</th><th class="hide-sm">${L('Course','دوره')}</th><th>${L('Progress','پیشرفت')}</th><th class="hide-sm">${L('Classes','کلاس‌ها')}</th><th>${L('Last active','آخرین فعالیت')}</th><th></th></tr></thead><tbody>
+  ${STUDENTS.map(s=>`<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="av">${initials(s.id)}</span><b>${t(s.n)}</b></div></td><td class="hide-sm">${t(COURSE[s.c])}</td>
+   <td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${s.p}%"></i></div><small>${s.p}%</small></div></td><td class="hide-sm">${s.att}</td>
+   <td>${s.risk?`<span class="pill p-late">${t(s.last)}</span>`:`<span class="muted">${t(s.last)}</span>`}</td>
+   <td style="text-align:end">${s.risk?`<button class="btn ghost sm" onclick="toast(L('Reminder SMS sent to ','پیامک یادآوری ارسال شد برای ')+t(STUDENTS[${s.id-1}].n))">${ic('phone')} ${L('Remind','یادآوری')}</button>`:''}</td></tr>`).join('')}
+ </tbody></table></div>
+ <div class="note">${ic('alert')}<span>${L('Progress = assessed learning evidence, not watch time. Students inactive 5+ days are flagged.','پیشرفت = شواهد یادگیری ارزیابی‌شده، نه زمان تماشا. زبان‌آموزانی که ۵ روز یا بیشتر غیرفعال‌اند علامت می‌خورند.')}</span></div></div>`,
+
+questions:()=>{const q=QS.find(x=>x.id===QSEL)||QS[0];
+ return `<div class="head"><h1>${L('Course questions','پرسش‌های درسی')}</h1>${who()}</div>
+ <div class="grid g2" style="grid-template-columns:1fr 1.4fr">
+  <div class="panel"><div class="list">${QS.map(x=>`<button class="it" style="${x.id===q.id?'background:var(--surface-2);border-radius:10px;padding-inline:8px':''}" onclick="QSEL=${x.id};render()"><span class="av">${initials(x.s)}</span><span class="g"><b>${t(ST(x.s).n)}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" lang="en" dir="ltr">${x.q}</small></span>${x.open?`<span class="pill p-new">${L('Open','باز')}</span>`:`<span class="pill p-done">${L('Answered','پاسخ داده شد')}</span>`}</button>`).join('')}</div></div>
+  <div class="panel"><div style="display:flex;gap:10px;align-items:center"><span class="av">${initials(q.s)}</span><div><b>${t(ST(q.s).n)}</b><br><small class="muted">${t(q.when)}</small></div></div>
+   <div class="note" style="background:var(--brand-l)">${ic('book')}<span>${L('Context','موضوع')}: <b>${t(q.ctx)}</b></span></div>
+   <div class="msg s" lang="en" dir="ltr">${q.q}</div>
+   ${q.reply?`<div class="msg t" lang="en" dir="ltr">${q.reply}</div>`:''}
+   ${q.open?`<textarea class="field mt" rows="4" id="rep" placeholder="${L('Write a reply…','پاسخ خود را بنویسید…')}"></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" onclick="answer(${q.id})">${L('Send reply','ارسال پاسخ')}</button><button class="btn ghost" onclick="toast(L('Added to course FAQ','به پرسش‌های رایج دوره اضافه شد'))">${L('Also add to FAQ','افزودن به پرسش‌های رایج')}</button></div>`:''}
+  </div>
+ </div>`}
+};
+const tile=(i,bg,k,l,on)=>`<button class="tile" onclick="${on}"><span class="ic" style="background:${bg}">${ic(i)}</span><div class="k">${k}</div><div class="l">${l}</div></button>`;
+const who=()=>`<div class="who"><span class="av">${L('MK','مک')}</span><span class="hide-sm">${L('Ms. Karimi · Teacher','خانم کریمی · معلم')}</span></div>`;
+
+/* ---------- actions ---------- */
+function drawPlay(){ document.querySelectorAll('.wave i').forEach((e,i)=>e.classList.toggle('on',i<pt)); const b=document.querySelector('.player .pbtn'); if(b) b.innerHTML=playing?ic('stop'):ic('play') }
+function togglePlay(){ if(playing){clearInterval(ptimer);playing=false;drawPlay();return} playing=true; if(pt>=48)pt=0; drawPlay();
+  ptimer=setInterval(()=>{pt++; if(pt>=48){clearInterval(ptimer);playing=false} drawPlay()},120) }
+function toggleRec(){ if(recN){clearInterval(rtimer);recN=false;render();toast(L('Audio note attached','پیام صوتی پیوست شد'));return} recN=true;recSec=0;render();
+  rtimer=setInterval(()=>{recSec++; if(recSec>=59)toggleRec(); else render()},1000) }
+function ins(txt){ const f=document.getElementById('f2'); f.value+=(f.value?'\n':'')+txt; R[SEL].f2=f.value; }
+function sendFb(id){ const r=R[id]||{}; if(r.d==null){toast(L('Choose: Demonstrated or Needs more practice','یکی را انتخاب کنید: نشان داده شد / نیاز به تمرین'));return}
+  SUBS.find(x=>x.id===id).st='done'; recSec=0; toast(L('Feedback sent. Student notified by SMS','بازخورد ارسال شد. به زبان‌آموز پیامک شد')); go('queue') }
+function answer(id){ const v=document.getElementById('rep').value.trim(); if(!v){toast(L('Write a reply first','ابتدا پاسخ را بنویسید'));return}
+  const q=QS.find(x=>x.id===id); q.reply=v; q.open=false; render(); toast(L('Reply sent','پاسخ ارسال شد')) }
+function modal(h){ const m=document.getElementById('modal'); m.innerHTML=h?`<div class="modal" onclick="if(event.target===this)modal()"><div class="dlg">${h}</div></div>`:''; if(LANG==='fa')digits(m) }
+function newClass(){ modal(`<h3>${L('Schedule a live class','زمان‌بندی کلاس آنلاین')}</h3><p class="muted" style="font-size:13px">${L('A BigBlueButton room is created automatically.','اتاق BigBlueButton به‌صورت خودکار ساخته می‌شود.')}</p>
+  <label class="l">${L('Course','دوره')}</label><select class="field" id="nc-c">${Object.entries(COURSE).map(([k,c])=>`<option value="${k}">${t(c)}</option>`).join('')}</select>
+  <label class="l">${L('Topic','موضوع')}</label><input class="field" id="nc-t" value="${L('Talking about your family','صحبت دربارهٔ خانواده')}">
+  <div class="row2"><div><label class="l">${L('Date','تاریخ')}</label><input class="field" id="nc-d" value="1405/09/20"></div><div><label class="l">${L('Time (Tehran)','ساعت (تهران)')}</label><input class="field" id="nc-h" value="19:00"></div></div>
+  <label class="l">${L('Preparation task','تکلیف آمادگی')}</label><input class="field" value="${L('Bring a family photo and 3 sentences','یک عکس خانوادگی و ۳ جمله آماده کنید')}">
+  <label class="l" style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" checked> ${L('Send SMS reminder 1 hour before','پیامک یادآوری ۱ ساعت قبل')}</label>
+  <div style="display:flex;gap:8px;margin-top:16px"><button class="btn" style="flex:1" onclick="addClass()">${L('Schedule','زمان‌بندی')}</button><button class="btn ghost" onclick="modal()">${L('Cancel','انصراف')}</button></div>`) }
+function addClass(){ const c=document.getElementById('nc-c').value, tp=document.getElementById('nc-t').value;
+  CLASSES.unshift({id:Date.now(),c,unit:2,topic:N(tp,tp),day:N('Thu','پنجشنبه'),date:document.getElementById('nc-d').value,time:document.getElementById('nc-h').value,dur:60,reg:18,up:true});
+  modal(); render(); toast(L('Class scheduled. Students will see it on Home','کلاس زمان‌بندی شد و در صفحهٔ خانهٔ زبان‌آموزان نمایش داده می‌شود')) }
+function newTask(ui){ modal(`<h3>${L('Add a task','افزودن تکلیف')} · ${t(UNITS[ui].n)}</h3>
+  <label class="l">${L('Type','نوع')}</label><div class="chips" id="tt" style="margin-top:6px">${Object.entries(TYPES).map(([k,v],i)=>`<button class="chip ${i===0?'on':''}" data-k="${k}" onclick="[...this.parentNode.children].forEach(b=>b.classList.remove('on'));this.classList.add('on')">${t(v.n)}</button>`).join('')}</div>
+  <label class="l">${L('Title','عنوان')}</label><input class="field" id="tn" placeholder="${L('e.g. Describe your family','مثلاً: خانواده‌ات را توصیف کن')}">
+  <label class="l">${L('Instructions for students','دستورالعمل برای زبان‌آموز')}</label><textarea class="field" rows="3" lang="en" dir="ltr" placeholder="Speak for 30–60 seconds about…"></textarea>
+  <div style="display:flex;gap:8px;margin-top:16px"><button class="btn" style="flex:1" onclick="addTask(${ui})">${L('Add task','افزودن')}</button><button class="btn ghost" onclick="modal()">${L('Cancel','انصراف')}</button></div>`) }
+function addTask(ui){ const k=document.querySelector('#tt .on').dataset.k, n=document.getElementById('tn').value.trim()||L('New task','تکلیف جدید');
+  UNITS[ui].tasks.push([k,N(n,n)]); modal(); render(); toast(L('Task added','تکلیف اضافه شد')) }
+
+/* ---------- render ---------- */
+function digits(el){ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(!n.parentElement.closest('[lang=en],script,style,textarea')) n.nodeValue=faD(n.nodeValue) } }
+function setLang(l){ LANG=l; try{localStorage.setItem('el-lang',l)}catch(e){} document.documentElement.lang=l; document.documentElement.dir=l==='fa'?'rtl':'ltr'; render() }
+function render(){
+  const nav=[['dash','home',L('Dashboard','داشبورد')],['queue','inbox',L('Feedback queue','صف بازخورد'),pending()],['classes','cal',L('Live classes','کلاس‌ها')],['courses','book',L('Course builder','ساخت دوره')],['students','users',L('Students','زبان‌آموزان')],['questions','msg',L('Questions','پرسش‌ها'),QS.filter(q=>q.open).length]];
+  const on=V==='review'?'queue':V;
+  document.getElementById('side').innerHTML=`<div class="brand"><span class="lg">${ic('grad')}</span><span>${L('Teacher Panel','پنل معلم')}</span></div>
+   ${nav.map(([k,i,l,c])=>`<button class="nb ${on===k?'on':''}" onclick="go('${k}')">${ic(i)}<span>${l}</span>${c?`<span class="cnt">${c}</span>`:''}</button>`).join('')}
+   <div class="foot"><button class="nb" onclick="setLang(LANG==='fa'?'en':'fa')">${ic('globe')}<span lang="en">${LANG==='fa'?'English':'فارسی'}</span></button>
+   <button class="nb" onclick="toggleTheme()">${ic('moon')}<span>${L('Light / dark','روشن / تیره')}</span></button>
+   <button class="nb" onclick="location.href='index.html'+(LANG==='fa'?'#fa':'')">${ic('phone')}<span>${L('Student app','اپ زبان‌آموز')}</span></button></div>`;
+  const m=document.getElementById('main'); m.innerHTML=VIEWS[V]();
+  if(LANG==='fa'){digits(m);digits(document.getElementById('side'))}
+  const f2=document.getElementById('f2'); if(f2&&R[SEL]&&R[SEL].f2) f2.value=R[SEL].f2;
+}
+function toggleTheme(){const r=document.documentElement; const dark=r.dataset.theme? r.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme=dark?'light':'dark';}
+setLang(LANG);
+</script>
+</body>
+</html>

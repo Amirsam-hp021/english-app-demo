@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Learning App — Demo</title>
+<style>
+  :root { --bg:#f5f7fb; --card:#fff; --ink:#1d2433; --muted:#5b6475; --accent:#2f6fed; --line:#e3e7ef; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12151c; --card:#1b2029; --ink:#e8ecf3; --muted:#9aa4b5; --accent:#6d9bff; --line:#2a3140; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:48px 16px; }
+  h1 { font-size:28px; margin:0 0 4px; }
+  .fa { direction:rtl; text-align:right; }
+  p.lead { color:var(--muted); margin:0 0 32px; }
+  .cards { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+  a.card { display:block; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; color:inherit; text-decoration:none; transition:border-color .15s; }
+  a.card:hover { border-color:var(--accent); }
+  a.card b { display:block; font-size:18px; margin-bottom:4px; color:var(--accent); }
+  a.card span { color:var(--muted); font-size:14px; }
+  footer { margin-top:40px; color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>English Learning App</h1>
+  <p class="fa" style="margin:0;font-size:20px"><b>اپلیکیشن آموزش زبان انگلیسی</b></p>
+  <p class="lead">Clickable demo. Open it on a phone for the best view. Both screens can switch between English and فارسی.</p>
+  <div class="cards">
+    <a class="card" href="student.html"><b>Student app · اپ زبان‌آموز</b><span>Courses, level test, enrolment, lessons, practice, live classes, progress.</span></a>
+    <a class="card" href="teacher.html"><b>Teacher panel · پنل مدرس</b><span>Review queue, feedback, student questions, classes, course builder.</span></a>
+  </div>
+  <footer>Demo only: sample data, no real accounts, payments or SMS.</footer>
+</main>
+</body>
+</html>
