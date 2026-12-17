@@ -6,24 +6,24 @@
 <title>Teacher Panel Prototype</title>
 <style>
 :root{
-  --brand:#0e8a78; --brand-d:#0a6e60; --brand-l:#e3f4f1; --navy:#16264a;
-  --bg:#eef2f6; --surface:#ffffff; --surface-2:#f5f8fa; --line:#dde4ea;
-  --text:#16264a; --muted:#5d6b80; --warn:#c98a00; --warn-l:#fff6dc; --red:#d6455d; --red-l:#fdecef;
-  --blue-l:#e6f0fd; --purple-l:#f0ebfb; --green-l:#e5f5ec; --side:#16264a; --side-t:#c9d3e6;
+  --brand:#159f9a; --brand-d:#0c7470; --brand-l:#e4f4f3; --navy:#15264a;
+  --bg:#eff4f6; --surface:#ffffff; --surface-2:#f5f9fa; --line:#dbe4ea;
+  --text:#15264a; --muted:#5a6880; --warn:#b0463a; --warn-l:#fdece8; --red:#d6455d; --red-l:#fdecef;
+  --blue-l:#e8eef9; --purple-l:#fdece8; --green-l:#e5f5ec; --side:#15264a; --side-t:#c9d3e6;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --brand:#2bb39f; --brand-d:#5fd0bf; --brand-l:#123a36; --navy:#e7edf5;
-    --bg:#0c1220; --surface:#141c2e; --surface-2:#1b2539; --line:#2a3550;
-    --text:#e7edf5; --muted:#9aa7bd; --warn:#e0b040; --warn-l:#3a321a; --red-l:#3a1c24;
-    --blue-l:#17284a; --purple-l:#2a2245; --green-l:#163527; --side:#0a101c; --side-t:#9aa7bd;
+    --brand:#3cc4be; --brand-d:#7ad9d4; --brand-l:#12393f; --navy:#e9eef6;
+    --bg:#0e1a33; --surface:#15264a; --surface-2:#1c3058; --line:#2a3f6b;
+    --text:#e9eef6; --muted:#a3b2cc; --warn:#f7ad9e; --warn-l:#3a2226; --red-l:#3a1c24;
+    --blue-l:#1a2f57; --purple-l:#3a2226; --green-l:#163527; --side:#0e1a33; --side-t:#a3b2cc;
   }
 }
 :root[data-theme="dark"]{
-  --brand:#2bb39f; --brand-d:#5fd0bf; --brand-l:#123a36; --navy:#e7edf5;
-  --bg:#0c1220; --surface:#141c2e; --surface-2:#1b2539; --line:#2a3550;
-  --text:#e7edf5; --muted:#9aa7bd; --warn:#e0b040; --warn-l:#3a321a; --red-l:#3a1c24;
-  --blue-l:#17284a; --purple-l:#2a2245; --green-l:#163527; --side:#0a101c; --side-t:#9aa7bd;
+  --brand:#3cc4be; --brand-d:#7ad9d4; --brand-l:#12393f; --navy:#e9eef6;
+  --bg:#0e1a33; --surface:#15264a; --surface-2:#1c3058; --line:#2a3f6b;
+  --text:#e9eef6; --muted:#a3b2cc; --warn:#f7ad9e; --warn-l:#3a2226; --red-l:#3a1c24;
+  --blue-l:#1a2f57; --purple-l:#3a2226; --green-l:#163527; --side:#0e1a33; --side-t:#a3b2cc;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font:14.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
@@ -37,7 +37,7 @@ aside{width:232px;background:var(--side);color:var(--side-t);padding:20px 12px;f
 aside .nb{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;color:var(--side-t);text-align:start;width:100%}
 aside .nb:hover{background:rgba(255,255,255,.06)}
 aside .nb.on{background:rgba(255,255,255,.12);color:#fff;font-weight:600}
-aside .nb .cnt{margin-inline-start:auto;background:var(--brand);color:#fff;border-radius:99px;font-size:11px;padding:1px 8px}
+aside .nb .cnt{margin-inline-start:auto;background:#f28b78;color:#15264a;font-weight:700;border-radius:99px;font-size:11px;padding:1px 8px}
 aside .foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px}
 main{flex:1;min-width:0;padding:24px 28px 40px}
 .head{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
